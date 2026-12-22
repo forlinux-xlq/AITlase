@@ -20,6 +20,7 @@ AI-web/
 ├─ favicon.svg / favicon.ico / site.webmanifest
 ├─ robots.txt / sitemap.xml （部署前需替换 __SITE_URL__，或用脚本写入）
 ├─ _headers                 Netlify / Cloudflare Pages 的缓存与安全响应头
+├─ edgeone.json             EdgeOne Pages：免构建配置（跳过安装/构建、根目录输出）与安全/缓存响应头
 ├─ css/style.css            全站样式（浅色 / 深色 / 响应式 / 说明页 / 404）
 ├─ js/
 │  ├─ site.js               站点配置：域名、反馈邮箱、备案号、仓库地址、可选统计（上线前填写）
@@ -102,6 +103,7 @@ node scripts/check-links.mjs
 | Cloudflare Pages / Netlify | 连接 Git 仓库或直接拖拽目录 | 自动读取 `_headers`；无需构建命令，输出目录填 `/` |
 | Vercel | 导入目录，Framework 选 Other | 静态响应头需改写为 `vercel.json`（可参考 `_headers` 内容） |
 | GitHub Pages | 推送到仓库 → Settings → Pages → Deploy from a branch → `main` / `(root)` | 无需构建；已含 `.nojekyll`；元信息与 `404.html` 已按 `用户名.github.io/仓库名/` 子路径配置好（当前即此方式）；不支持 `_headers`，CSP/缓存头在 Pages 上不生效（不影响功能） |
+| 腾讯云 EdgeOne Pages | 项目设置 → Git 管理 → 重新关联 `forlinux-xlq/AITlase`（`main`）；仓库内 `edgeone.json` 自动指定免构建与响应头 | 域名 `www.armxlq.chat` 沿用原项目的自定义域名；`_headers` 在 EdgeOne 不生效，改由 `edgeone.json` 提供同等规则 |
 | 自建 Nginx | 把目录作为 `root`，`try_files $uri $uri/ /404.html` | 参考下方配置 |
 
 Nginx 参考（安全响应头与缓存）：
