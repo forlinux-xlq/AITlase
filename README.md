@@ -67,7 +67,7 @@ node scripts/set-domain.mjs https://你的域名 \
 node scripts/update-news.mjs
 ```
 
-抓取配置中的 7 个公开 RSS 源（量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI），生成 `js/news.js` 并在页面显示“资讯更新”日期。想每周自动更新，可以在 CI 中定时执行并提交 `js/news.js`（见第六节）。
+抓取配置中的 7 个公开 RSS 源（量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI），生成 `js/news.js` 并在页面显示“资讯更新”日期。**已配置每天自动更新**（GitHub Actions），一般不需要手动跑（见第六节）。
 
 ### 3. 巡检外链（建议，每季度一次）
 
@@ -194,15 +194,17 @@ server {
 
 ---
 
-## 六、可选：让资讯自动更新
+## 六、资讯自动更新（已配置）
 
-`js/news.js` 是普通静态文件，更新它并重新部署即可。三种方式：
+由 `.github/workflows/news.yml` 负责：**每天北京时间 08:05 左右**自动执行 `node scripts/update-news.mjs`，`js/news.js` 有变化就自动提交并推送到 `main`，随后 GitHub Pages 自动重建、EdgeOne Pages（已开 Git 自动部署）自动发布。无需手动操作。
 
-1. **手动**：每周跑一次 `node scripts/update-news.mjs` 后重新上传
-2. **GitHub Actions 定时任务**：在仓库添加 `.github/workflows/news.yml`，`schedule` 每周一 09:00（北京时间）运行 `node scripts/update-news.mjs`，再提交 `js/news.js`
-3. **本地计划任务 / 服务器 cron**：同命令 + `git commit/push` 或触发托管平台部署钩子
-
-需要注意：部分站点会临时超时或限制抓取，脚本已有重试与“全部失败不覆盖”的保护；如果某个来源长期失效，直接从 `FEEDS` 中移除并同步修改 `js/pages.js` 中“关于本站”对来源的描述（如有需要）。
+- **手动立即跑一次**：仓库 → Actions → 左侧「每日更新 AI 资讯」→ 右上角 Run workflow（或 `gh workflow run news.yml`）
+- **跑完怎么看结果**：Actions 里看日志；部署生效后刷新网站，资讯列表上方“最近更新于”的日期会变成当天
+- **为什么是 UTC 00:05**：GitHub Actions 的 cron 用 UTC，且整点容易排队延迟，所以写成 `5 0 * * *`（北京时间 08:05）
+- **权限要求**：仓库 Settings → Actions → General → Workflow permissions 需要允许 `Read and write permissions`（工作流里已声明 `contents: write`；若管理员策略设了只读，推送会被拒，日志会有 403）
+- **抓取失败时**：某来源失败自动重试 2 次且不影响其他来源；全部失败则 workflow 报错、不覆盖旧 `news.js`（页面继续展示上一次数据）
+- **想改频率**：改 `news.yml` 里的 cron；想改来源：改 `scripts/update-news.mjs` 的 `FEEDS`
+- **已在 CI 之外**：本地仍可手动运行 `node scripts/update-news.mjs` 预览效果；部分站点对海外 IP/数据中心 IP 有风控，若某个源在 Actions 长期失败，可把该源降权或移除并补充海外源
 
 ---
 

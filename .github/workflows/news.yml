@@ -1,0 +1,56 @@
+name: 每日更新 AI 资讯
+
+on:
+  schedule:
+    # GitHub Actions 的 cron 固定用 UTC。UTC 00:05 = 北京时间 08:05。
+    # 刻意避开整点（:00），减少定时任务的排队延迟；实际触发可能比 08:05 晚几分钟。
+    - cron: '5 0 * * *'
+  # 支持在 Actions 页面手动点一下立即运行
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同一时刻只跑一个更新任务，避免两次提交互相冲突
+concurrency:
+  group: update-ai-news
+  cancel-in-progress: false
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: 准备 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 抓取 RSS 并生成 js/news.js
+        timeout-minutes: 8
+        run: |
+          node scripts/update-news.mjs || {
+            echo "首次抓取失败，20 秒后重试一次…"
+            sleep 20
+            node scripts/update-news.mjs
+          }
+
+      - name: 有变化则提交并推送
+        run: |
+          if git diff --quiet -- js/news.js; then
+            echo "资讯没有变化，跳过提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/news.js
+          git commit -m "chore(news): 自动更新 AI 资讯 $(TZ=Asia/Shanghai date '+%Y-%m-%d')"
+          # 期间主人若手动推了提交，先变基再推，避免 non-fast-forward 失败
+          git pull --rebase origin main
+          git push origin HEAD:main
