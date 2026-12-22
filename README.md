@@ -1,2 +1,222 @@
-# AITlase
-AI门户网站
+# AI 探索站
+
+给普通人的 AI 工具与资源地图：按“你想干什么”组织入口，每个资源都标清费用、可用地区、开放属性和上手门槛，另有自动聚合的 AI 资讯、分步操作教程（含可复制指令与视频）与编辑部观察。
+
+- 纯静态站点（HTML + CSS + 原生 JavaScript），无框架、无构建步骤、无外部字体与 CDN 依赖
+- 双击 `index.html` 即可预览；上传到任意静态托管即可上线
+- 路由使用哈希：`#/` 首页、`#/s/<栏目>` 栏目页、`#/p/<页面>` 说明页、`#/t/<教程>` 教程详情页
+- 当前在线地址：<https://forlinux-xlq.github.io/AITlase/> · 仓库：<https://github.com/forlinux-xlq/AITlase>
+
+---
+
+## 一、目录结构
+
+```
+AI-web/
+├─ index.html               首页骨架、SEO/OG/JSON-LD 元信息、页脚、无脚本回退内容
+├─ 404.html                 独立 404 页（用站点绝对地址，任意路径深度/子路径部署都可用）
+├─ .nojekyll                GitHub Pages 用：跳过 Jekyll，按原样发布静态文件
+├─ .gitignore               忽略依赖、日志、系统文件与 .workbuddy
+├─ favicon.svg / favicon.ico / site.webmanifest
+├─ robots.txt / sitemap.xml （部署前需替换 __SITE_URL__，或用脚本写入）
+├─ _headers                 Netlify / Cloudflare Pages 的缓存与安全响应头
+├─ css/style.css            全站样式（浅色 / 深色 / 响应式 / 说明页 / 404）
+├─ js/
+│  ├─ site.js               站点配置：域名、反馈邮箱、备案号、仓库地址、可选统计（上线前填写）
+│  ├─ theme-init.js         首屏前确定深浅色，避免闪烁
+│  ├─ data.js               资源、栏目、教程、行业观察（人工维护）
+│  ├─ news.js               资讯数据（脚本自动生成，勿手改）
+│  ├─ pages.js              关于 / 收录标准 / 免责声明 / 隐私说明 / 反馈页正文
+│  └─ app.js                路由、渲染、搜索、筛选、详情抽屉、主题
+├─ assets/                  图标、分享封面、Hero 与教程配图（webp/png）
+└─ scripts/
+   ├─ set-domain.mjs        写入域名 / 邮箱 / 备案号，并同步各文件中的站点地址
+   ├─ update-news.mjs       抓取公开 RSS，重新生成 js/news.js
+   └─ check-links.mjs       批量巡检全部资源外链
+```
+
+---
+
+## 二、上线前请完成这 5 件事
+
+> 需要 Node.js 18+（仅用于运行脚本，不是运行网站的前提）。
+
+### 1. 填站点配置（必须）
+
+```bash
+node scripts/set-domain.mjs https://你的域名 \
+  --email 你的反馈邮箱 \
+  --icp "京ICP备12345678号-1" \
+  --police "京公网安备 11010102000001号" \
+  --repo "https://github.com/你的账号/仓库名"
+```
+
+也可以直接编辑 `js/site.js`。脚本会把 `index.html`、`404.html`、`robots.txt`、`sitemap.xml` 里的 `__SITE_URL__` 全部替换掉；以后换域名重新运行即可（会自动识别旧地址并整段替换，包括子路径）。
+
+- **域名**：用于 canonical、Open Graph、JSON-LD、sitemap，必须填正式 HTTPS 域名
+- **邮箱**：显示在页脚与反馈页；留空时反馈页/隐私页的 `{{email}}` 会自动回退到 `--repo` 指向仓库的 Issues 页面（不会出现“尚未配置”字样）
+- **仓库地址**（`--repo`）：已预填本仓库；用于无邮箱时的反馈回退
+- **ICP 备案号**：服务器在中国大陆必须完成 ICP 备案并展示在页脚（工信部要求）；同时页面底部会链接到 `beian.miit.gov.cn`
+- **公安备案号**：如已办理联网备案，填在 `--police`
+- **统计**：`--analytics "百度统计id"` 留空则页面**不加载任何第三方脚本**
+
+### 2. 更新资讯（建议）
+
+```bash
+node scripts/update-news.mjs
+```
+
+抓取配置中的 7 个公开 RSS 源（量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI），生成 `js/news.js` 并在页面显示“资讯更新”日期。想每周自动更新，可以在 CI 中定时执行并提交 `js/news.js`（见第六节）。
+
+### 3. 巡检外链（建议，每季度一次）
+
+```bash
+node scripts/check-links.mjs
+```
+
+- 输出 `OK / BLOCKED（反爬待确认）/ BROKEN（需处理）`，有 BROKEN 时退出码为 1
+- 对于 `BROKEN`：到对应官网确认新域名，改 `js/data.js` 里的 `url`；产品已停运则删除该条目
+- 对于 `BLOCKED`（403/429 等）：多为 Cloudflare 等反爬策略，用浏览器手动打开确认即可，不一定是坏链
+
+### 4. 部署上线
+
+上传整个目录到静态托管即可（详见第三节）。确认：
+
+- 通过 `https://` 访问，证书有效
+- 直接访问任意不存在的路径（如 `/abc`）能显示 `404.html`
+- `https://你的域名/robots.txt`、`/sitemap.xml`、`/assets/og-cover.png` 可正常访问
+
+### 5. 提交收录
+
+- 百度搜索资源平台 / 必应网站管理员工具 / Google Search Console 提交 `sitemap.xml`
+- 用微信、微博、飞书等分享一次首页，检查分享卡片标题与封面（`assets/og-cover.png`）是否正常
+- 由于站内使用哈希路由，搜索引擎主要收录首页与 404 页；各栏目与说明页作为站内视图存在（这是纯静态部署、任意平台可用的取舍）
+
+---
+
+## 三、部署方式
+
+| 平台 | 做法 | 注意 |
+|---|---|---|
+| 腾讯云 COS / 阿里云 OSS + CDN | 上传全部文件，开启静态网站托管与 CDN | 需配置 404 页为 `404.html`；中国大陆加速域名需 ICP 备案；CDN 可参考 `_headers` 配置响应头 |
+| Cloudflare Pages / Netlify | 连接 Git 仓库或直接拖拽目录 | 自动读取 `_headers`；无需构建命令，输出目录填 `/` |
+| Vercel | 导入目录，Framework 选 Other | 静态响应头需改写为 `vercel.json`（可参考 `_headers` 内容） |
+| GitHub Pages | 推送到仓库 → Settings → Pages → Deploy from a branch → `main` / `(root)` | 无需构建；已含 `.nojekyll`；元信息与 `404.html` 已按 `用户名.github.io/仓库名/` 子路径配置好（当前即此方式）；不支持 `_headers`，CSP/缓存头在 Pages 上不生效（不影响功能） |
+| 自建 Nginx | 把目录作为 `root`，`try_files $uri $uri/ /404.html` | 参考下方配置 |
+
+Nginx 参考（安全响应头与缓存）：
+
+```nginx
+server {
+  listen 443 ssl http2;
+  server_name ai.example.com;
+  root /var/www/ai-web;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ =404;
+  }
+  error_page 404 /404.html;
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options SAMEORIGIN always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://hm.baidu.com; style-src 'self'; img-src 'self' data: https://hm.baidu.com; font-src 'self'; connect-src 'self' https://hm.baidu.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'" always;
+
+  location /assets/ { expires 30d; add_header Cache-Control "public, immutable"; }
+  location /css/    { expires 7d; }
+  location /js/     { expires 1h; add_header Cache-Control "public, must-revalidate"; }
+  location = /index.html { expires -1; }
+}
+```
+
+> 如果没有启用百度统计，可以把 CSP 里的 `https://hm.baidu.com` 删掉；如果以后接入其他统计或字体，需要同步放行对应域名。
+
+---
+
+## 四、内容怎么维护
+
+### 资源（`js/data.js` → `RESOURCES`）
+
+```js
+{ id: 'ollama', name: 'Ollama', en: 'Ollama', type: 'local', cat: '运行与推理引擎',
+  pitch: '一句话说清它是什么。', scene: '什么情况下用得上。',
+  url: 'https://ollama.com', fee: '免费', open: '开源', region: '国内', lang: '中文',
+  tags: ['本地', '运行'], verified: '2026-12', why: '编辑推荐理由（可选）。' }
+```
+
+- `type` 决定它出现在哪个栏目：`tool` / `model` / `agent` / `local`
+- `fee` 只能四选一：`免费`、`免费+付费`、`按量付费`、`付费`
+- `region` 只能：`国内` / `国际`；`open`：`开源` / `部分开源` / `闭源` / `商业`
+- `verified` 填最近核验月份（`YYYY-MM`），页脚“资源核验”取全部资源中的最新值
+- 首页“全部 N 个资源”、栏目计数、筛选选项、页脚日期都会自动更新，不需要改 HTML
+- 当前无重复 id 校验脚本；改完可跑 `node scripts/check-links.mjs` 顺便确认数据可被解析、URL 合法
+
+### 资讯（`js/news.js`）
+
+由 `scripts/update-news.mjs` 自动生成。增删来源改脚本顶部的 `FEEDS` 数组：`source` 名称、`url` RSS 地址、`max` 每源最多条数、`lang` 摘要截断长度、`filter` 关键词过滤（`titleOnly: true` 表示只看标题）。抓取失败会自动重试，全部失败时不覆盖旧文件。
+
+### 教程 / 行业观察（`js/data.js`）
+
+- 教程字段：`id / no / title / minutes / level / updated / summary / audience / prep / outcome / tools[] / steps[] / pitfalls[] / docs[] / videos[] / videoSearch`
+  - 每个 `step`：`h` 标题、`p[]` 段落、`p2[]` 补充段落（渲染在列表/代码之后）、`list[]` 要点、`code[{ label, text }]` 可复制代码块、`tip` 小贴士、`check` 做完检查
+  - `tools[]` 填 `RESOURCES` 的 id，教程页会渲染成可点开的工具入口；`docs[]` / `videos[]` 为 `{ label, url }`（视频可加 `src` / `meta`）；`videoSearch` 是 B 站搜索关键词
+  - 教程详情页路由为 `#/t/<id>`；新增教程会自动出现在列表、首页（前 5 个）、搜索索引和上下篇导航里
+- 观察字段：`title / date / cat / read / summary / points[] / body[]`
+- 资源抽屉里的“相关教程”由 `js/app.js` 的 `TUT_BY_TYPE`（按资源类型）决定
+- 新增教程或观察会自动出现在列表、首页（前 5 个）和搜索索引里；若要出现在首页固定推荐位，需在 `app.js` 的 `HOME_TOOLS` / `HOME_AGENTS` / `TUT_CARD` 中补充
+
+### 说明页（`js/pages.js`）
+
+每页由若干 `blocks` 组成，支持 `h` 标题加 `p` 段落、`ul` 无序列表、`ol` 有序列表；正文里的 `{{email}}` 会自动替换成 `SITE.email`。
+
+### 修改后自查
+
+1. `node --check js/app.js && node --check js/data.js && node --check js/pages.js`（语法）
+2. 在浏览器打开首页、每个栏目、搜索框输入两三个词、点开一条资源/教程/资讯、打开“隐私说明”与一个不存在的地址
+3. 有条件时检查手机宽度（390px）和深色模式
+
+---
+
+## 五、已实现的发布级细节
+
+- **SEO**：title / description / keywords / canonical、Open Graph、Twitter Card、JSON-LD（WebSite + Organization + WebPage）、`robots.txt`、`sitemap.xml`、语义化标题层级；栏目与说明页会动态更新 `document.title` 与描述
+- **分享**：1200×630 封面 `assets/og-cover.png`、站点图标（SVG / ICO / apple-touch-icon / 192 / 512）
+- **无障碍**：跳过导航链接、`aria-current` 导航状态、抽屉 `role="dialog" aria-modal` + 焦点陷阱 + 关闭后焦点归还 + 背景滚动锁、搜索 `aria-expanded / aria-controls / role="listbox" / role="option" / aria-activedescendant` 与结果播报、可见 `:focus-visible` 焦点环、`prefers-reduced-motion` 降低动效、表单与按钮均有可读标签
+- **对比度**：正文与元信息文字在浅色/深色下均按 WCAG AA 调整（约占位符、来源小字、按钮白字等）
+- **安全**：外链统一 `rel="noopener noreferrer"`、所有动态内容经 `esc()` 转义、无内联事件处理器、`_headers` 提供 CSP 与安全响应头；不加载第三方字体与图片
+- **健壮性**：RSS 抓取失败重试且不全量覆盖、搜索处理中文输入法组合态、主题在首屏前确定避免闪烁、无 JS 时展示静态入口列表、站内非法路由显示 404 视图；未配置邮箱时反馈渠道自动回退到 GitHub Issues
+- **移动端**：760px 断点改为横向栏目导航 + 单列卡片；修复了此前手机端隐藏最后一张教程卡的问题
+- **教程详情页**：`#/t/<id>` 独立阅读页——左侧粘性目录（`data-goto` 页内跳转，不污染 hash 路由）、步骤编号、可复制代码/提示词块（失败时回退 `execCommand`，附 `aria-live` 播报）、小贴士与“做完检查”标注、常见翻车点、官方文档与视频（无固定视频时给 B 站搜索兜底）、上下篇导航；列表页与首页教程卡直接链到详情页
+
+---
+
+## 六、可选：让资讯自动更新
+
+`js/news.js` 是普通静态文件，更新它并重新部署即可。三种方式：
+
+1. **手动**：每周跑一次 `node scripts/update-news.mjs` 后重新上传
+2. **GitHub Actions 定时任务**：在仓库添加 `.github/workflows/news.yml`，`schedule` 每周一 09:00（北京时间）运行 `node scripts/update-news.mjs`，再提交 `js/news.js`
+3. **本地计划任务 / 服务器 cron**：同命令 + `git commit/push` 或触发托管平台部署钩子
+
+需要注意：部分站点会临时超时或限制抓取，脚本已有重试与“全部失败不覆盖”的保护；如果某个来源长期失效，直接从 `FEEDS` 中移除并同步修改 `js/pages.js` 中“关于本站”对来源的描述（如有需要）。
+
+---
+
+## 七、已知限制与后续可选项
+
+- **哈希路由**：浏览器兼容性最好、任意静态托管免配置，但对 SEO 不如独立 URL。若后续内容明显增多，可改为每个栏目独立 HTML（或引入轻量预渲染），再把 sitemap 扩展为多 URL
+- **资源数据与代码同仓库**：没有后台 CMS；改内容需要编辑 `js/data.js` 后重新部署。量级继续增长时可把 `data.js` 换成 `fetch('data/resources.json')`
+- **费用/地区会变化**：`verified` 字段与页脚“资源核验”只是最近一次人工核对时间，不是实时事实；页面上已多处提示以官网为准
+- **资讯版权**：标题、摘要与链接来自公开 RSS，版权归原作者与来源媒体；仅保存短摘要并引导跳转原文。若来源方要求下架，删除 `js/news.js` 对应条目并从那 `FEEDS` 移除即可
+- **外链巡检受网络环境影响**：脚本从你的机器或 CI 发起请求，目标站可能对海外 IP、数据中心 IP 有不同策略；`BLOCKED` 项请人工确认
+- **不需要构建**：没有 `package.json` 与依赖树，因此也不存在依赖漏洞问题
+
+---
+
+## 八、许可与致谢
+
+- 页面代码可自由修改用于你自己的站点
+- 资源名称、Logo 与商标归各自权利人所有，本站仅作索引与说明
+- 资讯来源：量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI 的公开 RSS

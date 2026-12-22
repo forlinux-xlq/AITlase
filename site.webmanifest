@@ -1,0 +1,17 @@
+{
+  "name": "AI 探索站",
+  "short_name": "AI探索站",
+  "description": "给普通人的 AI 工具与资源地图：按任务分类的 AI 工具、大模型服务、Agent、开源社区与本地部署入口。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2ff",
+  "theme_color": "#2563e0",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

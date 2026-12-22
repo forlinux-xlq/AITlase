@@ -1,0 +1,27 @@
+# 适用于 Netlify / Cloudflare Pages 的响应头与缓存策略（_headers 标准格式）
+# Nginx / 腾讯云 COS / 阿里云 OSS 等请参考 README 中的等价配置
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://hm.baidu.com; style-src 'self'; img-src 'self' data: https://hm.baidu.com; font-src 'self'; connect-src 'self' https://hm.baidu.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/css/*
+  Cache-Control: public, max-age=604800
+
+/js/*
+  Cache-Control: public, max-age=3600
+
+/assets/*
+  Cache-Control: public, max-age=2592000
+
+/robots.txt
+  Cache-Control: public, max-age=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=86400

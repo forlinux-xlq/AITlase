@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI 探索站 - 发现 AI 世界，找到好工具</title>
+  <meta name="description" content="AI 探索站是给普通人的 AI 工具与资源地图：按“你想干什么”找入口，收录 AI 工具、大模型服务商、开源模型社区、Agent 与本地部署工具，并聚合最新 AI 资讯。" />
+  <meta name="keywords" content="AI工具,AI导航,AI资讯,大模型,AI Agent,开源模型,Hugging Face,ModelScope,Ollama,LM Studio,硅基流动,本地部署" />
+  <meta name="author" content="AI 探索站" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#edf2ff" id="metaTheme" />
+  <link rel="canonical" href="https://forlinux-xlq.github.io/AITlase/" />
+
+  <!-- 分享卡片（Open Graph / Twitter） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI 探索站" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="AI 探索站 · 给普通人的 AI 工具与资源地图" />
+  <meta property="og:description" content="AI 行业变化太快，好资源不该只有圈内人知道。按任务分类的 133 个入口，每个都标清门槛、费用与可用地区，另有每周更新的 AI 资讯。" />
+  <meta property="og:url" content="https://forlinux-xlq.github.io/AITlase/" />
+  <meta property="og:image" content="https://forlinux-xlq.github.io/AITlase/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI 探索站 —— 给普通人的 AI 工具与资源地图" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI 探索站 · 给普通人的 AI 工具与资源地图" />
+  <meta name="twitter:description" content="按任务分类的 133 个 AI 入口，每个都标清门槛、费用与可用地区，并聚合最新 AI 资讯。" />
+  <meta name="twitter:image" content="https://forlinux-xlq.github.io/AITlase/assets/og-cover.png" />
+
+  <!-- 图标与站点清单 -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- 先确定主题，避免深色用户看到白屏闪烁 -->
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://forlinux-xlq.github.io/AITlase/#website",
+        "url": "https://forlinux-xlq.github.io/AITlase/",
+        "name": "AI 探索站",
+        "alternateName": "AI Exploration Station",
+        "description": "给普通人的 AI 工具与资源地图：按任务分类的 AI 工具、大模型服务、Agent、开源社区与本地部署入口。",
+        "inLanguage": "zh-CN",
+        "publisher": { "@id": "https://forlinux-xlq.github.io/AITlase/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://forlinux-xlq.github.io/AITlase/#organization",
+        "name": "AI 探索站",
+        "url": "https://forlinux-xlq.github.io/AITlase/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://forlinux-xlq.github.io/AITlase/assets/icon-512.png",
+          "width": 512,
+          "height": 512
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://forlinux-xlq.github.io/AITlase/#webpage",
+        "url": "https://forlinux-xlq.github.io/AITlase/",
+        "name": "AI 探索站 - 发现 AI 世界，找到好工具",
+        "description": "按“你想干什么”组织的 AI 资源门户：AI 工具、大模型服务商、开源模型社区、Agent 与本地部署工具，以及最新 AI 资讯。",
+        "isPartOf": { "@id": "https://forlinux-xlq.github.io/AITlase/#website" },
+        "about": { "@id": "https://forlinux-xlq.github.io/AITlase/#organization" },
+        "inLanguage": "zh-CN",
+        "dateModified": "2026-12-22",
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://forlinux-xlq.github.io/AITlase/assets/og-cover.png",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent" id="skipLink">跳到主要内容</a>
+
+  <div class="app-shell">
+    <!-- ================= 左侧栏 ================= -->
+    <aside class="sidebar" aria-label="侧边导航">
+      <a class="brand" href="#/" aria-label="AI 探索站首页">
+        <span class="brand-mark" aria-hidden="true"><span></span><i></i></span>
+        <span class="brand-copy"><strong>AI 探索站</strong><small>发现AI · 追踪未来</small></span>
+      </a>
+
+      <nav class="side-nav" id="sideNav" aria-label="栏目导航"></nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="side-heading"><span class="flame" aria-hidden="true">♨</span>热门推荐</div>
+      <div class="popular-list" id="sideHot"></div>
+
+      <a class="side-promo" href="#/s/tutorials">
+        <span class="promo-spark" aria-hidden="true">✦</span>
+        <strong>AI，让生活<br />更有可能</strong>
+        <span class="promo-line"></span>
+        <span class="promo-mountain" aria-hidden="true"></span>
+      </a>
+      <div class="side-footnote">持续发现 · 理性探索 · 自由创造</div>
+    </aside>
+
+    <!-- ================= 右侧主体 ================= -->
+    <div class="workspace" id="top">
+      <header class="topbar">
+        <div class="search-wrap" id="searchWrap" role="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="site-search" type="search" placeholder="搜索 AI 资讯、工具、模型或 Agent…" autocomplete="off" spellcheck="false"
+            aria-label="搜索站内资源、资讯、教程与页面" aria-controls="search-results" aria-expanded="false" />
+          <kbd aria-hidden="true">Ctrl K</kbd>
+          <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果" hidden></div>
+        </div>
+        <div class="sr-only" id="searchStatus" role="status" aria-live="polite"></div>
+        <nav class="top-nav" id="topNav" aria-label="顶部导航"></nav>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式"></button>
+      </header>
+
+      <main class="view" id="view" tabindex="-1">
+        <noscript>
+          <div class="nojs">
+            <p class="nojs-kicker">AI 探索站 · 需要启用 JavaScript</p>
+            <h1>给普通人的 AI 工具与资源地图</h1>
+            <p>本站的搜索、分类筛选和详情面板需要 JavaScript 才能工作。下面是可以直接访问的常用入口与资讯来源，启用 JavaScript 后可查看全部 133 个资源、24 条资讯与 12 份操作手册。</p>
+            <h2>常用入口</h2>
+            <ul class="nojs-list">
+              <li><a href="https://siliconflow.cn" rel="noopener noreferrer">硅基流动 · 模型 API</a></li>
+              <li><a href="https://huggingface.co" rel="noopener noreferrer">Hugging Face · 开源模型社区</a></li>
+              <li><a href="https://www.modelscope.cn" rel="noopener noreferrer">ModelScope 魔搭 · 模型与数据集</a></li>
+              <li><a href="https://ollama.com" rel="noopener noreferrer">Ollama · 本地运行大模型</a></li>
+              <li><a href="https://lmstudio.ai" rel="noopener noreferrer">LM Studio · 桌面模型管理</a></li>
+              <li><a href="https://chat.deepseek.com" rel="noopener noreferrer">DeepSeek · AI 对话助手</a></li>
+              <li><a href="https://www.doubao.com" rel="noopener noreferrer">豆包 · AI 对话助手</a></li>
+              <li><a href="https://chatgpt.com" rel="noopener noreferrer">ChatGPT · AI 助手</a></li>
+            </ul>
+            <h2>资讯来源</h2>
+            <ul class="nojs-list">
+              <li><a href="https://www.qbitai.com" rel="noopener noreferrer">量子位</a></li>
+              <li><a href="https://www.infoq.cn" rel="noopener noreferrer">InfoQ</a></li>
+              <li><a href="https://openai.com/news/" rel="noopener noreferrer">OpenAI News</a></li>
+              <li><a href="https://blog.google/technology/ai/" rel="noopener noreferrer">Google AI Blog</a></li>
+              <li><a href="https://simonwillison.net" rel="noopener noreferrer">Simon Willison</a></li>
+            </ul>
+            <p class="nojs-foot">所有外链均指向第三方官网；费用、地区与功能以对方页面为准。</p>
+          </div>
+        </noscript>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="footer-logo" href="#/">AI 探索站</a>
+            <p>给普通人的 AI 工具与资源地图。按“你想干什么”找入口，按门槛标记决定今天点哪一个。</p>
+            <p class="footer-note">本站不做付费排名；资讯标题与摘录来自公开 RSS，版权归原作者所有，费用与功能以官网为准。</p>
+          </div>
+          <nav class="footer-col" aria-label="栏目导览">
+            <h2>栏目</h2>
+            <ul>
+              <li><a href="#/s/news">AI 资讯</a></li>
+              <li><a href="#/s/tools">AI 工具</a></li>
+              <li><a href="#/s/models">模型资源</a></li>
+              <li><a href="#/s/agents">Agent 智能体</a></li>
+              <li><a href="#/s/local">本地部署</a></li>
+              <li><a href="#/s/tutorials">学习教程</a></li>
+              <li><a href="#/s/insights">行业观察</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-col" aria-label="关于与声明">
+            <h2>关于</h2>
+            <ul>
+              <li><a href="#/p/about">关于本站</a></li>
+              <li><a href="#/p/standards">收录与核验标准</a></li>
+              <li><a href="#/p/disclaimer">免责声明</a></li>
+              <li><a href="#/p/privacy">隐私说明</a></li>
+              <li><a href="#/p/feedback">意见反馈与收录申请</a></li>
+            </ul>
+          </nav>
+          <div class="footer-col footer-info-col">
+            <h2>本站信息</h2>
+            <p class="footer-info-line">资讯更新：<span id="footNews">2026.12</span></p>
+            <p class="footer-info-line">资源核验：<span id="footVerify">2026.12</span></p>
+            <p class="footer-info-line" id="footEmailLine" hidden>反馈邮箱：<a id="footEmail" href="#/p/feedback"></a></p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span id="footYear">2026</span> AI 探索站</span>
+          <span class="footer-legal" id="footLegal"></span>
+          <span id="footMeta">v1.2 · 更新于 2026.12.22</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= 详情抽屉 ================= -->
+  <div class="mask" id="drawerMask" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="详情" aria-hidden="true"></aside>
+
+  <script src="js/site.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/news.js" defer></script>
+  <script src="js/pages.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
