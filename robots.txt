@@ -3,4 +3,4 @@ Allow: /
 Disallow: /_headers
 
 # Sitemap 地址由 node scripts/set-domain.mjs 写入；换域名后重新运行即可同步
-Sitemap: https://forlinux-xlq.github.io/AITlase/sitemap.xml
+Sitemap: https://www.armxlq.chat/sitemap.xml

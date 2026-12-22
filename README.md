@@ -5,7 +5,7 @@
 - 纯静态站点（HTML + CSS + 原生 JavaScript），无框架、无构建步骤、无外部字体与 CDN 依赖
 - 双击 `index.html` 即可预览；上传到任意静态托管即可上线
 - 路由使用哈希：`#/` 首页、`#/s/<栏目>` 栏目页、`#/p/<页面>` 说明页、`#/t/<教程>` 教程详情页
-- 当前在线地址：<https://forlinux-xlq.github.io/AITlase/> · 仓库：<https://github.com/forlinux-xlq/AITlase>
+- 当前在线地址：<https://www.armxlq.chat/>（腾讯云 EdgeOne Pages 托管）· 仓库：<https://github.com/forlinux-xlq/AITlase>
 
 ---
 

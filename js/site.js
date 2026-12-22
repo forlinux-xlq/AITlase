@@ -7,7 +7,7 @@
    ========================================================================== */
 var SITE = {
   /* 站点正式地址，末尾不要带斜杠，例如 https://ai.example.com */
-  url: 'https://forlinux-xlq.github.io/AITlase',
+  url: 'https://www.armxlq.chat',
 
   /* 意见反馈 / 收录申请邮箱，例如 hello@example.com */
   email: '',
