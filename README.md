@@ -230,4 +230,3 @@ server {
 - 页面代码可自由修改用于你自己的站点
 - 资源名称、Logo 与商标归各自权利人所有，本站仅作索引与说明
 - 资讯来源：量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI 的公开 RSS
-- 最终解释权归作者所有
