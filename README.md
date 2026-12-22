@@ -127,13 +127,19 @@ server {
   add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://hm.baidu.com; style-src 'self'; img-src 'self' data: https://hm.baidu.com; font-src 'self'; connect-src 'self' https://hm.baidu.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'" always;
 
   location /assets/ { expires 30d; add_header Cache-Control "public, immutable"; }
-  location /css/    { expires 7d; }
-  location /js/     { expires 1h; add_header Cache-Control "public, must-revalidate"; }
+  location /css/    { expires 5m; add_header Cache-Control "public, max-age=300"; }
+  location /js/     { expires 5m; add_header Cache-Control "public, max-age=300"; }
   location = /index.html { expires -1; }
 }
 ```
 
 > 如果没有启用百度统计，可以把 CSP 里的 `https://hm.baidu.com` 删掉；如果以后接入其他统计或字体，需要同步放行对应域名。
+
+> **发布后用户仍看到旧样式/旧图标？** 这是浏览器或 CDN 缓存造成的。本站的缓存约定：
+> - `index.html` 里 CSS/JS 的引用带 `?v=YYYYMMDDx` 版本号（`404.html` 同步）；改了 `css/style.css` 或任一 `js/*.js` 后，把两处 `?v=` 一起改成新值再提交，可立即绕过缓存
+> - CSS/JS 的 `Cache-Control` 为 5 分钟（`edgeone.json` / `_headers` / Nginx 示例），`js/news.js` 每天自动更新后最迟 5 分钟生效
+> - `assets/` 走 30 天长缓存，所以**换图必须换文件名**（例如从 `tutorial-1.webp` 换成 `tutorial-1.v2.webp`），不要覆盖旧文件
+> - 极端情况下让访客 Ctrl+F5 强制刷新一次即可
 
 ---
 
