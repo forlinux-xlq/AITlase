@@ -2,21 +2,21 @@
    AI 探索站 · 资讯数据（自动生成，请勿手动编辑）
    --------------------------------------------------------------------------
    由 scripts/update-news.mjs 抓取公开 RSS / Atom 源生成。
-   最近更新：2026-12-22 15:18（北京时间）  条目数：24
+   最近更新：2026-12-22 16:49（北京时间）  条目数：24
    标题、摘要与链接来自各来源媒体，版权归原作者所有；本站仅作索引与跳转。
    ========================================================================== */
 const NEWS = [
+  {"id":"n1d40ui2","date":"2026-12-23","tag":"Agent","title":"从喂饱 DCU 到 Agent 修内核：海光与龙蜥的 2026","summary":"","source":"InfoQ","url":"https://www.infoq.cn/article/dKlU4VgMvxAoEaNo0gfF?utm_source=rss&utm_medium=article"},
+  {"id":"nnzo49n","date":"2026-12-23","tag":"动态","title":"AI歌终于不腻了？Mureka V9.6 重登全球榜单第一","summary":"","source":"InfoQ","url":"https://www.infoq.cn/article/80fqKks9XyAl4kxywAxd?utm_source=rss&utm_medium=article"},
   {"id":"n77g9ny","date":"2026-12-22","tag":"动态","title":"当 Demo 不再稀缺：FDE 论坛谈 AI 走进业务的真实门槛","summary":"","source":"InfoQ","url":"https://www.infoq.cn/article/fLqEWmp30AJbdgWprJ8D?utm_source=rss&utm_medium=article"},
-  {"id":"n7ayhsr","date":"2026-12-22","tag":"Agent","title":"Anthropic 敦促开发者从智能体治理框架中移除过时的结构","summary":"","source":"InfoQ","url":"https://www.infoq.cn/article/7KuQjT5O5XjlqWUC0cK8?utm_source=rss&utm_medium=article"},
-  {"id":"n18wawab","date":"2026-12-22","tag":"模型","title":"被大模型折腾了一年，Linux“二号人物”坦言：Al 翻出几十年的旧账，接下来18个月会很难熬","summary":"","source":"InfoQ","url":"https://www.infoq.cn/article/Gc4ii4vamJ46Wq0ozmhI?utm_source=rss&utm_medium=article"},
-  {"id":"n1mguxcz","date":"2026-12-22","tag":"动态","title":"智元机器人入股东方热电旗下机器人公司","summary":"36氪获悉，天眼查App显示，近日，温擎智控（上海）机器人有限公司发生工商变更，新增智元机器人关联公司智元创新（上海）科技股份有限公司为股东，同时，注册资本由2000万人民币增至2100万人民币。…","source":"36氪","url":"https://36kr.com/newsflashes/4123062150402052?f=rss"},
-  {"id":"ngl9q0y","date":"2026-12-22","tag":"动态","title":"SK海力士在硅谷建造AI定制内存验证型数据中心","summary":"SK海力士据悉正在美国硅谷建设一座研发中心，将利用英伟达、AMD等公司的GPU来验证下一代内存的性能。这一“概念验证式”的数据中心旨在通过实际运行人工智能来寻找包括GPU和内存在内的最佳半导体组合，这将显著加强美国在…","source":"36氪","url":"https://36kr.com/newsflashes/4123059971887112?f=rss"},
-  {"id":"nvs4v3z","date":"2026-12-22","tag":"模型","title":"元点机器人发布WALL·E瓦力","summary":"36氪获悉，元点机器人在“瓦力领养计划”新品发布会上正式发布会成长的收藏级陪伴机器人WALL·E瓦力，并官宣已获得迪士尼IP官方国内独家授权。","source":"36氪","url":"https://36kr.com/newsflashes/4122989323063553?f=rss"},
+  {"id":"n1fauplo","date":"2026-12-22","tag":"产业","title":"AI助手Pickle融资1000亿韩元","summary":"个人AI智能体Pickle已从包括Altos Ventures在内的国内外投资者处获得约1000亿韩元投资。目前，Pickle在韩国国内的月活跃用户约为100万人，较两个月前的测试服务阶段增长约25倍。（新浪财经）","source":"36氪","url":"https://36kr.com/newsflashes/4123109259137285?f=rss"},
+  {"id":"neh14th","date":"2026-12-22","tag":"模型","title":"来酷发布五款AIoT新品，落地全场景AI硬件生态｜最前线","summary":"作者｜黄楠 编辑｜袁斯来 近日，来酷科技正式发布五款AIoT新品，产品矩阵覆盖AI耳机、智能手表、便携大屏以及外骨骼机器人。此前该公司已完成品牌定位升级，正式转型为全场景AI硬件生态品牌，业务从原有PC赛道，向多元A…","source":"36氪","url":"https://36kr.com/p/4123062691123459?f=rss"},
+  {"id":"n1azepll","date":"2026-12-22","tag":"动态","title":"川崎重工与鸿海将成立AI机器人合资企业","summary":"12月22日，川崎重工宣布与鸿海科技集团将在台湾成立一家人工智能机器人合资企业。其中，鸿海风险投资基金及鸿海旗下广宇科技将合计持有新公司51%股份，川崎重工持有49%股份。（界面）","source":"36氪","url":"https://36kr.com/newsflashes/4123091624874242?f=rss"},
+  {"id":"n3urpbe","date":"2026-12-22","tag":"模型","title":"灵巧操作“GPT时刻”将至！东阳光未来实验室推出标准化“超清教材”","summary":"不用数据手套！8台相机裸手捕出千万帧400Hz灵巧操作数据","source":"量子位","url":"https://www.qbitai.com/2026/12/518786.html"},
+  {"id":"n1dn69ur","date":"2026-12-22","tag":"动态","title":"5系报价跌破23万？！宝马降价降出热搜了","summary":"宝马紧急回应","source":"量子位","url":"https://www.qbitai.com/2026/12/518770.html"},
   {"id":"nuvgv1i","date":"2026-12-22","tag":"安全","title":"获中国信通院权威认可！无问芯穹通过Token服务安全可信专项评测","summary":"Token 用得起，也用得放心","source":"量子位","url":"https://www.qbitai.com/2026/12/518764.html"},
   {"id":"n87ylur","date":"2026-12-22","tag":"安全","title":"国产AI翻出互联网30年的旧账，新一轮「漏洞风暴」要来了？！","summary":"本来只是查个小漏洞，结果一路追到了1996年","source":"量子位","url":"https://www.qbitai.com/2026/12/518752.html"},
   {"id":"nz8nrkv","date":"2026-12-22","tag":"动态","title":"国产AI音乐年末杀回全球第一！我拿它把AI圈一整年的瓜做成了专辑（doge）","summary":"奥特曼&达里奥专属小情歌笑拉了","source":"量子位","url":"https://www.qbitai.com/2026/12/518730.html"},
-  {"id":"n1thuym8","date":"2026-12-22","tag":"动态","title":"2026「节点鲲鹏榜」正式揭晓：十大榜单见证中国商业新增长","summary":"","source":"量子位","url":"https://www.qbitai.com/2026/12/518713.html"},
-  {"id":"n16ucpfh","date":"2026-12-22","tag":"动态","title":"2027节点增长大会成功举办，AI如何重构增长，20余位嘉宾给出答案！","summary":"12月18日，由节点财经主办的2027节点增长大会在北京·国家广告产业园成功举行。","source":"量子位","url":"https://www.qbitai.com/2026/12/518701.html"},
   {"id":"nj4bmcp","date":"2026-12-22","tag":"模型","title":"Quoting Artificial Analysis","summary":"Anthropic has released Claude Opus 5.6 and Claude Sonnet 5.6, with Opus 5.6 taking the #1 spot on the Artificial Analysis Intelligence Index at less than half the Cost per Task v…","source":"Simon Willison","url":"https://simonwillison.net/2026/Dec/21/artificial-analysis/"},
   {"id":"n138gjqr","date":"2026-12-22","tag":"模型","title":"Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you","summary":"Anthropic released two new models today , presumably their last releases before Christmas. Claude Sonnet 5.6 and Claude Opus 5.6 are priced the same as their predecessors but app…","source":"Simon Willison","url":"https://simonwillison.net/2026/Dec/21/claude-5-6/"},
   {"id":"n16npyhr","date":"2026-12-22","tag":"安全","title":"Microsoft CEO blasts AI labs for creating a cybersecurity crisis —then cashing in on it","summary":"In an essay on his personal blog on Sunday, Satya Nadella admonished the AI labs, not just for creating this situation, but for cashing in on the crises of their own making.","source":"TechCrunch AI","url":"https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/"},
