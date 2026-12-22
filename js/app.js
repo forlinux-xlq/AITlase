@@ -375,7 +375,7 @@
             ${tuts.map((t, i) => {
               const card = TUT_CARD[t.id] || [t.title, t.level];
               return `<a class="tutorial-card" href="#/t/${esc(t.id)}">
-                <img src="assets/tutorial-${i + 1}.webp" alt="${esc(card[0])} 课程缩略图" width="640" height="352" loading="lazy" decoding="async" />
+                <img src="assets/tutorial-${i + 1}.v2.webp" alt="${esc(card[0])} 课程缩略图" width="1280" height="704" loading="lazy" decoding="async" />
                 <strong>${esc(card[0])}</strong>
                 <small>${esc(card[1])} · ${t.steps.length} 步操作</small>
               </a>`;
@@ -536,7 +536,7 @@
         <div class="tut-tiles">
           ${TUTORIALS.map((t, i) => `
             <a class="tut-tile" href="#/t/${esc(t.id)}">
-              <img src="assets/tutorial-${(i % 5) + 1}.webp" alt="${esc(t.title)} 封面" width="640" height="352" loading="lazy" decoding="async" />
+              <img src="assets/tutorial-${(i % 5) + 1}.v2.webp" alt="${esc(t.title)} 封面" width="1280" height="704" loading="lazy" decoding="async" />
               <span class="tt-title">${esc(t.no)} · ${esc(t.title)}</span>
               <span class="tt-sum">${esc(t.summary)}</span>
               <span class="tt-meta">${t.minutes} 分钟 · ${esc(t.level)} · ${t.steps.length} 步${t.videos && t.videos.length ? ' · 附视频' : ''}</span>
