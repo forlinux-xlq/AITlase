@@ -741,7 +741,7 @@ const RESOURCES = [
 
 /* ---------- 教程（编辑部整理的操作手册：步骤 + 可复制内容 + 文档 / 视频） ---------- */
 const TUTORIALS = [
-  { id: 't1', no: '01', title: 'AI 入门：从零开始认识人工智能', minutes: 40, level: '入门', updated: '2026-12-22',
+  { id: 't1', no: '01', title: 'AI 入门：从零开始认识人工智能', minutes: 40, level: '入门', updated: '2026-12-22', cover: 'tutorial-1.v2.webp',
     summary: '不需要任何技术背景。先搞清楚大模型到底是什么、擅长什么、什么时候会骗你，再动手完成第一件真实的小事。',
     audience: '第一次接触 AI，想建立正确预期的人。',
     prep: '一个能上网的浏览器，任意一个对话助手账号（豆包、DeepSeek、Kimi 均可），再加一件你手上真实的小事用来练手。',
@@ -792,7 +792,7 @@ const TUTORIALS = [
     videos: [],
     videoSearch: 'AI 零基础入门 豆包 DeepSeek 使用教程' },
 
-  { id: 't2', no: '02', title: '本地部署大模型：Ollama 上手', minutes: 30, level: '基础', updated: '2026-12-22',
+  { id: 't2', no: '02', title: '本地部署大模型：Ollama 上手', minutes: 30, level: '基础', updated: '2026-12-22', cover: 'tutorial-2.v2.webp',
     summary: '用 Ollama 在自己电脑上跑一个模型，断网也能对话，数据不出门。每一步都有命令，照抄就能跑通。',
     audience: '在意隐私，或者单纯想不花调用费的人。',
     prep: '8GB 以上内存的电脑（16GB 更从容），预留约 5GB 磁盘空间；不需要独立显卡也能跑小模型。',
@@ -855,7 +855,7 @@ const TUTORIALS = [
     ],
     videoSearch: 'Ollama 本地部署 教程' },
 
-  { id: 't3', no: '03', title: '提示词工程：让 AI 更懂你', minutes: 25, level: '入门', updated: '2026-12-22',
+  { id: 't3', no: '03', title: '提示词工程：让 AI 更懂你', minutes: 25, level: '入门', updated: '2026-12-22', cover: 'tutorial-3.v2.webp',
     summary: '少说「帮我写点东西」。用角色、目标、约束和示例把需求说清楚，附 6 个可以直接抄的模板。',
     audience: '已经在用 AI，但结果总差一口气的人。',
     prep: '选一个常用助手，准备一段你最近写得不满意的话，或一次不满意的输出。',
@@ -911,7 +911,7 @@ const TUTORIALS = [
     ],
     videoSearch: '提示词 教程 零基础' },
 
-  { id: 't4', no: '04', title: '搭建你的第一个 AI Agent', minutes: 45, level: '进阶', updated: '2026-12-22',
+  { id: 't4', no: '04', title: '搭建你的第一个 AI Agent', minutes: 45, level: '进阶', updated: '2026-12-22', cover: 'tutorial-4.v2.webp',
     summary: '不写代码，用扣子把一个重复任务拆成流程，让 AI 自己跑完。从选任务到发布，手把手走一遍。',
     audience: '有明确重复工作，想交给机器的人。',
     prep: '注册扣子账号，并想清楚一件每周都会重复做的小事。',
@@ -966,7 +966,7 @@ const TUTORIALS = [
       { label: '黑马程序员：Coze 智能体入门到项目实战', url: 'https://www.bilibili.com/video/BV12omoB4ExF', src: 'B站', meta: '28 集 · 约 5.5 小时 · 2025-12' }
     ],
     videoSearch: '扣子 Coze 智能体 入门 教程' },
-  { id: 't5', no: '05', title: 'ComfyUI 入门：AI 绘图进阶', minutes: 50, level: '进阶', updated: '2026-12-22',
+  { id: 't5', no: '05', title: 'ComfyUI 入门：AI 绘图进阶', minutes: 50, level: '进阶', updated: '2026-12-22', cover: 'tutorial-5.v2.webp',
     summary: '从节点工作流开始理解 AI 绘图：安装、跑通默认文生图、读懂采样参数、用 LoRA 控风格，最后把流程存成模板。',
     audience: '不满足于「输入一句话」，想精确控制画面的创作者。',
     prep: '支持 CUDA 的显卡或 Apple Silicon Mac，按官方指南装好 ComfyUI。',
@@ -1024,7 +1024,7 @@ const TUTORIALS = [
     ],
     videoSearch: 'ComfyUI 入门 工作流 教程' },
 
-  { id: 't6', no: '06', title: '用 API 调用大模型：从第一个 Key 开始', minutes: 35, level: '进阶', updated: '2026-12-22',
+  { id: 't6', no: '06', title: '用 API 调用大模型：从第一个 Key 开始', minutes: 35, level: '进阶', updated: '2026-12-22', cover: 'tutorial-1.v2.webp',
     summary: '申请一个 Key，用几行代码把模型接进自己的脚本或小工具。含 curl、Python 脚本、流式输出和查错表。',
     audience: '会一点编程，想把 AI 接进工作流的人。',
     prep: '任意一个支持 API 的模型平台账号（如硅基流动、DeepSeek 开放平台），以及能运行 Python 或 Node.js 的环境。',
@@ -1082,7 +1082,7 @@ const TUTORIALS = [
     ],
     videoSearch: 'DeepSeek API 调用 教程 Python' },
 
-  { id: 't7', no: '07', title: '用 Deep Research 做一次完整调研', minutes: 30, level: '基础', updated: '2026-12-22',
+  { id: 't7', no: '07', title: '用 Deep Research 做一次完整调研', minutes: 30, level: '基础', updated: '2026-12-22', cover: 'tutorial-2.v2.webp',
     summary: '从「问一句它答一句」到「交给它一个题目，拿回一份带出处的报告」。附题目模板、核对方法和一页纸压缩提示词。',
     audience: '要做竞品分析、行业调研、选品或写方案的人。',
     prep: '一个带联网搜索的助手或 Deep Research 类工具（如 Kimi 深度研究、Perplexity、Gemini），以及一个具体题目。',
@@ -1130,7 +1130,7 @@ const TUTORIALS = [
     videos: [],
     videoSearch: 'Kimi 深度研究 Deep Research 实测' },
 
-  { id: 't8', no: '08', title: '本地知识库：把公司文档变成问答助手', minutes: 40, level: '进阶', updated: '2026-12-22',
+  { id: 't8', no: '08', title: '本地知识库：把公司文档变成问答助手', minutes: 40, level: '进阶', updated: '2026-12-22', cover: 'tutorial-3.v2.webp',
     summary: '用现成工具把散落的文档接成一个能问答的知识库：整理、分段、召回测试、限定回答范围，并知道答错时该查哪一层。',
     audience: '手里有一堆产品文档、制度或项目资料，想随时能问的人。',
     prep: '先整理好 10–50 份常用文档（PDF、Word 或 Markdown 均可），以及 Dify、RAGFlow、AnythingLLM 中的任意一个。',
@@ -1183,7 +1183,7 @@ const TUTORIALS = [
       { label: '黑马程序员：Dify 零基础入门到项目实战', url: 'https://www.bilibili.com/video/BV116w5zuEbo', src: 'B站', meta: '约 5 小时 · 2026-03' }
     ],
     videoSearch: 'Dify 知识库 教程' },
-  { id: 't9', no: '09', title: 'AI 短视频工作流：从脚本到成片', minutes: 45, level: '基础', updated: '2026-12-22',
+  { id: 't9', no: '09', title: 'AI 短视频工作流：从脚本到成片', minutes: 45, level: '基础', updated: '2026-12-22', cover: 'tutorial-4.v2.webp',
     summary: '用文字生成画面、用首帧稳住风格、再用剪辑串起来，做一条能发布的 30 秒内容。附分镜模板和参数清单。',
     audience: '做小红书、抖音或视频号，想提高更新频率的创作者。',
     prep: '即梦或可灵账号、剪映（或同类剪辑工具），以及一份写好的 30 秒脚本。',
@@ -1232,7 +1232,7 @@ const TUTORIALS = [
     videos: [],
     videoSearch: '即梦 AI 图生视频 教程' },
 
-  { id: 't10', no: '10', title: '用 n8n 做自动化：让 AI 定时帮你干活', minutes: 50, level: '进阶', updated: '2026-12-22',
+  { id: 't10', no: '10', title: '用 n8n 做自动化：让 AI 定时帮你干活', minutes: 50, level: '进阶', updated: '2026-12-22', cover: 'tutorial-5.v2.webp',
     summary: '把定时器、网页、表格、邮箱和模型连成一条自动流程，每天少做一遍重复操作。包含 Docker 启动命令和失败通知的做法。',
     audience: '有重复性跨工具工作，想用自动化省时间的人。',
     prep: 'n8n 账号（云端试用或自托管均可），并选定一个想自动化的重复任务。',
@@ -1285,7 +1285,7 @@ const TUTORIALS = [
     ],
     videoSearch: 'n8n 入门 教程 工作流' },
 
-  { id: 't11', no: '11', title: '用 AI 做一份能看的 PPT 与周报', minutes: 25, level: '入门', updated: '2026-12-22',
+  { id: 't11', no: '11', title: '用 AI 做一份能看的 PPT 与周报', minutes: 25, level: '入门', updated: '2026-12-22', cover: 'tutorial-1.v2.webp',
     summary: '你给要点和素材，让 AI 出结构、出排版，人只负责删掉空话和错话。含素材清单模板和固定的周报提示词。',
     audience: '每周要交周报、经常要做汇报，但不想花时间排版的上班族。',
     prep: '先列好现成的素材要点（数据、进展、下一步），再准备任意一个能生成 PPT 的工具（如 Gamma、通义、WPS AI）。',
@@ -1327,7 +1327,7 @@ const TUTORIALS = [
     videos: [],
     videoSearch: 'AI 生成 PPT 教程' },
 
-  { id: 't12', no: '12', title: '手机上的 AI：把助手装进口袋', minutes: 20, level: '入门', updated: '2026-12-22',
+  { id: 't12', no: '12', title: '手机上的 AI：把助手装进口袋', minutes: 20, level: '入门', updated: '2026-12-22', cover: 'tutorial-2.v2.webp',
     summary: '不装电脑、不配环境，用手机 App 把查资料、录音转写、拍照识字、修图这些事交给 AI。附语音输入的说话公式。',
     audience: '主要用手机，想先把最常用的几个场景用起来的人。',
     prep: '一部手机，并在应用商店挑一个主助手装上（豆包、腾讯元宝、夸克任选其一）。',
