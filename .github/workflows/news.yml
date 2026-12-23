@@ -2,16 +2,25 @@ name: 每日更新 AI 资讯
 
 on:
   schedule:
-    # GitHub Actions 的 cron 固定用 UTC。UTC 00:05 = 北京时间 08:05。
-    # 刻意避开整点（:00），减少定时任务的排队延迟；实际触发可能比 08:05 晚几分钟。
+    # GitHub Actions 的 cron 固定用 UTC，且是“尽力而为”：高峰期可能延迟甚至漏跑。
+    # 因此设置多个互为兜底的时间点（北京时间 08:05 / 08:35 / 09:05 / 10:05），
+    # 配合下面的「今日已更新则跳过」守卫，只有第一个成功触发的会真正抓取与提交。
     - cron: '5 0 * * *'
-  # 支持在 Actions 页面手动点一下立即运行
+    - cron: '35 0 * * *'
+    - cron: '5 1 * * *'
+    - cron: '5 2 * * *'
+  # 支持在 Actions 页面手动点一下立即运行；force=true 可忽略当日已更新检查
   workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略今日已更新检查，强制重新抓取'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
-# 同一时刻只跑一个更新任务，避免两次提交互相冲突
+# 同一时刻只跑一个更新任务，避免多次触发互相冲突
 concurrency:
   group: update-ai-news
   cancel-in-progress: false
@@ -32,7 +41,21 @@ jobs:
         with:
           node-version: '20'
 
+      - name: 检查今日是否已更新
+        id: check
+        run: |
+          bj_today=$(TZ=Asia/Shanghai date +%F)
+          updated=$(grep -oE "const NEWS_UPDATED = '[0-9-]+'" js/news.js | head -1 | cut -d"'" -f2)
+          echo "北京时间今天：$bj_today，当前数据日期：$updated"
+          if [ "$updated" = "$bj_today" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "今日已更新，跳过本次重复抓取。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 抓取 RSS 并生成 js/news.js
+        if: steps.check.outputs.skip != 'true'
         timeout-minutes: 8
         run: |
           node scripts/update-news.mjs || {
@@ -42,6 +65,7 @@ jobs:
           }
 
       - name: 有变化则提交并推送
+        if: steps.check.outputs.skip != 'true'
         run: |
           if git diff --quiet -- js/news.js; then
             echo "资讯没有变化，跳过提交。"

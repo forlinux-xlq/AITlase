@@ -204,9 +204,9 @@ server {
 
 由 `.github/workflows/news.yml` 负责：**每天北京时间 08:05 左右**自动执行 `node scripts/update-news.mjs`，`js/news.js` 有变化就自动提交并推送到 `main`，随后 GitHub Pages 自动重建、EdgeOne Pages（已开 Git 自动部署）自动发布。无需手动操作。
 
-- **手动立即跑一次**：仓库 → Actions → 左侧「每日更新 AI 资讯」→ 右上角 Run workflow（或 `gh workflow run news.yml`）
+- **手动立即跑一次**：仓库 → Actions → 左侧「每日更新 AI 资讯」→ 右上角 Run workflow（可勾选 `force` 忽略当日已更新检查，或 `gh workflow run news.yml -f force=true`）
 - **跑完怎么看结果**：Actions 里看日志；部署生效后刷新网站，资讯列表上方“最近更新于”的日期会变成当天
-- **为什么是 UTC 00:05**：GitHub Actions 的 cron 用 UTC，且整点容易排队延迟，所以写成 `5 0 * * *`（北京时间 08:05）
+- **为什么配了 4 个 cron**：GitHub Actions 的 `schedule` 是“尽力而为”，高峰期可能延迟甚至漏跑；因此设了北京时间 `08:05 / 08:35 / 09:05 / 10:05` 四个互为兜底的时间点（UTC `5 0` / `35 0` / `5 1` / `5 2`），并用“今日已更新则跳过”守卫保证只有第一个成功触发的会真正抓取和提交，不会重复提交
 - **权限要求**：仓库 Settings → Actions → General → Workflow permissions 需要允许 `Read and write permissions`（工作流里已声明 `contents: write`；若管理员策略设了只读，推送会被拒，日志会有 403）
 - **抓取失败时**：某来源失败自动重试 2 次且不影响其他来源；全部失败则 workflow 报错、不覆盖旧 `news.js`（页面继续展示上一次数据）
 - **想改频率**：改 `news.yml` 里的 cron；想改来源：改 `scripts/update-news.mjs` 的 `FEEDS`
