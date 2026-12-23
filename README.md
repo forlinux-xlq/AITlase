@@ -4,7 +4,7 @@
 
 - 纯静态站点（HTML + CSS + 原生 JavaScript），无框架、无构建步骤、无外部字体与 CDN 依赖
 - 双击 `index.html` 即可预览；上传到任意静态托管即可上线
-- 路由使用哈希：`#/` 首页、`#/s/<栏目>` 栏目页、`#/p/<页面>` 说明页、`#/t/<教程>` 教程详情页
+- 路由使用哈希：`#/` 首页、`#/s/<栏目>` 栏目页、`#/p/<页面>` 说明页、`#/t/<教程>` 教程详情页、`#/i/<观察>` 行业观察文章页、`#/r/<资源>` 资源详情页、`#/n/<资讯>` 资讯详情页。**所有长内容均为整页路由，站内不使用详情抽屉**
 - 当前在线地址：<https://www.armxlq.chat/>（腾讯云 EdgeOne Pages 托管）· 仓库：<https://github.com/forlinux-xlq/AITlase>
 
 ---
@@ -28,7 +28,7 @@ AI-web/
 │  ├─ data.js               资源、栏目、教程、行业观察（人工维护）
 │  ├─ news.js               资讯数据（脚本自动生成，勿手改）
 │  ├─ pages.js              关于 / 收录标准 / 免责声明 / 隐私说明 / 反馈页正文
-│  └─ app.js                路由、渲染、搜索、筛选、详情抽屉、主题
+│  └─ app.js                路由、渲染、搜索、筛选、整页详情、主题
 ├─ assets/                  图标、分享封面、Hero 与教程配图（webp/png）
 └─ scripts/
    ├─ set-domain.mjs        写入域名 / 邮箱 / 备案号，并同步各文件中的站点地址
@@ -169,10 +169,10 @@ server {
 
 - 教程字段：`id / no / title / minutes / level / updated / summary / audience / prep / outcome / tools[] / steps[] / pitfalls[] / docs[] / videos[] / videoSearch`
   - 每个 `step`：`h` 标题、`p[]` 段落、`p2[]` 补充段落（渲染在列表/代码之后）、`list[]` 要点、`code[{ label, text }]` 可复制代码块、`tip` 小贴士、`check` 做完检查
-  - `tools[]` 填 `RESOURCES` 的 id，教程页会渲染成可点开的工具入口；`docs[]` / `videos[]` 为 `{ label, url }`（视频可加 `src` / `meta`）；`videoSearch` 是 B 站搜索关键词
+  - `tools[]` 填 `RESOURCES` 的 id，教程页会渲染成直链资源详情页的入口；`docs[]` / `videos[]` 为 `{ label, url }`（视频可加 `src` / `meta`）；`videoSearch` 是 B 站搜索关键词
   - 教程详情页路由为 `#/t/<id>`；新增教程会自动出现在列表、首页（前 5 个）、搜索索引和上下篇导航里
 - 观察字段：`title / date / cat / read / summary / points[] / body[]`
-- 资源抽屉里的“相关教程”由 `js/app.js` 的 `TUT_BY_TYPE`（按资源类型）决定
+- 资源详情页里的“相关教程”由 `js/app.js` 的 `TUT_BY_TYPE`（按资源类型）决定
 - 新增教程或观察会自动出现在列表、首页（前 5 个）和搜索索引里；若要出现在首页固定推荐位，需在 `app.js` 的 `HOME_TOOLS` / `HOME_AGENTS` / `TUT_CARD` 中补充
 
 ### 说明页（`js/pages.js`）
@@ -191,12 +191,15 @@ server {
 
 - **SEO**：title / description / keywords / canonical、Open Graph、Twitter Card、JSON-LD（WebSite + Organization + WebPage）、`robots.txt`、`sitemap.xml`、语义化标题层级；栏目与说明页会动态更新 `document.title` 与描述
 - **分享**：1200×630 封面 `assets/og-cover.png`、站点图标（SVG / ICO / apple-touch-icon / 192 / 512）
-- **无障碍**：跳过导航链接、`aria-current` 导航状态、抽屉 `role="dialog" aria-modal` + 焦点陷阱 + 关闭后焦点归还 + 背景滚动锁、搜索 `aria-expanded / aria-controls / role="listbox" / role="option" / aria-activedescendant` 与结果播报、可见 `:focus-visible` 焦点环、`prefers-reduced-motion` 降低动效、表单与按钮均有可读标签
+- **无障碍**：跳过导航链接、`aria-current` 导航状态、整页详情的语义化分节与页内目录（跳转目标可聚焦）、搜索 `aria-expanded / aria-controls / role="listbox" / role="option" / aria-activedescendant` 与结果播报、可见 `:focus-visible` 焦点环、`prefers-reduced-motion` 降低动效、表单与按钮均有可读标签
 - **对比度**：正文与元信息文字在浅色/深色下均按 WCAG AA 调整（约占位符、来源小字、按钮白字等）
 - **安全**：外链统一 `rel="noopener noreferrer"`、所有动态内容经 `esc()` 转义、无内联事件处理器、`_headers` 提供 CSP 与安全响应头；不加载第三方字体与图片
 - **健壮性**：RSS 抓取失败重试且不全量覆盖、搜索处理中文输入法组合态、主题在首屏前确定避免闪烁、无 JS 时展示静态入口列表、站内非法路由显示 404 视图；未配置邮箱时反馈渠道自动回退到 GitHub Issues
 - **移动端**：760px 断点改为横向栏目导航 + 单列卡片；修复了此前手机端隐藏最后一张教程卡的问题
 - **教程详情页**：`#/t/<id>` 独立阅读页——左侧粘性目录（`data-goto` 页内跳转，不污染 hash 路由）、步骤编号、可复制代码/提示词块（失败时回退 `execCommand`，附 `aria-live` 播报）、小贴士与“做完检查”标注、常见翻车点、官方文档与视频（无固定视频时给 B 站搜索兜底）、上下篇导航；列表页与首页教程卡直接链到详情页
+- **行业观察文章页**：`#/i/<id>` 复用教程详情页的整页窗口布局（面包屑、标题与信息时效、两栏结论/须知、左侧粘性目录、右侧分节正文、参考资料与相关阅读、上下篇导航）；栏目页支持六类固定分类、月份归档、专题三级筛选与月度精选置顶，列表卡、首页卡与搜索结果均直链文章页
+- **资源详情页**：`#/r/<id>` 同一套整页布局——资源档案（费用/开放属性/地区/语言/核验日期/平台支持）、官网跳转、标签、相关教程、相似资源与同栏目上下篇导航；资源列表行、教程里的“会用到”与搜索结果均直链此页
+- **资讯详情页**：`#/n/<id>` 同一套整页布局——内容提要、来源信息（发布日期/来源媒体/标签/资讯库更新时间）、阅读原文、同期资讯与上下条导航；首页、资讯栏目页和搜索结果均直链此页。RSS 只做索引与跳转，不转载全文
 
 ---
 

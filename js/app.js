@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    无依赖。内容来自 js/data.js（资源/教程/观察）、js/news.js（资讯）、
    js/pages.js（说明页），站点配置在 js/site.js。本文件只负责视图、路由、
-   搜索、详情抽屉与主题。
-   路由：#/ 首页，#/s/<栏目 id> 栏目页，#/p/<页面 id> 说明页。
+   搜索与主题。所有长内容均为整页路由，不再使用详情抽屉。
+   路由：#/ 首页，#/s/<栏目 id> 栏目页，#/p/<页面 id> 说明页，#/t/<教程 id> 教程手册，#/i/<观察 id> 观察文章，#/r/<资源 id> 资源详情，#/n/<资讯 id> 资讯详情。
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,6 +15,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const pad = (n) => String(n).padStart(2, '0');
   const fmtDate = (d) => String(d).replace(/-/g, '.');
+  const fmtMonth = (ym) => { const p = String(ym).split('-'); return p.length === 2 ? `${p[0]} 年 ${Number(p[1])} 月` : String(ym); };
   const WINDOW_HINT = '<span class="sr-only">（在新窗口打开）</span>';
 
   const SITE_CFG = (typeof SITE !== 'undefined' && SITE) ? SITE : {};
@@ -324,7 +325,7 @@
             <img class="news-image" src="assets/ai-chip.webp" alt="AI 芯片科技视觉" width="480" height="480" loading="lazy" decoding="async" />
             <div class="news-list">
               ${news.map((n) => `
-                <button class="news-item" type="button" data-news="${esc(n.id)}"><i aria-hidden="true"></i><span>${esc(n.title)}</span><time datetime="${esc(n.date)}">${esc(n.source)}</time></button>`).join('')}
+                <a class="news-item" href="#/n/${esc(n.id)}"><i aria-hidden="true"></i><span>${esc(n.title)}</span><time datetime="${esc(n.date)}">${esc(n.source)}</time></a>`).join('')}
             </div>
           </div>
         </section>
@@ -405,19 +406,23 @@
       <!-- 行业观察 -->
       <section class="directory-section" id="observations" aria-labelledby="dir-obs-title">
         <div class="directory-heading">
-          <span>FIELD NOTES / 02</span>
+          <span>07 / INSIGHTS</span>
           <h2 id="dir-obs-title">行业观察</h2>
-          <p>编辑部整理的趋势判断与专题笔记，每篇都写清观点、依据和适用边界。</p>
+          <p>编辑部整理的趋势、专题与观点。不追热点，只留下值得回看的东西。</p>
         </div>
         <div class="observation-note">
           <strong>编辑说明</strong>
-          <span>本栏目为编辑部原创观点，不追逐每日快讯；涉及产品、价格与政策的判断请以官方信息为准。</span>
+          <span>本栏目不是新闻转载区：我们核查来源、区分事实与判断，并标注信息核实日期。涉及产品、价格与政策的判断请以官方信息为准。</span>
         </div>
-        <div class="directory-links observations-links">
-          ${INSIGHTS.map((x) => `<button class="dir-link" type="button" data-ins="${esc(x.id)}">
-            <span class="dl-title">${esc(x.title)}</span><span>${esc(x.cat)} · ${esc(x.read)}</span>
-          </button>`).join('')}
+        <div class="home-ins-grid">
+          ${INSIGHTS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map((x) => `
+            <a class="home-ins-card" href="#/i/${esc(x.id)}">
+              <span class="hi-meta">${fmtDate(x.date)} · ${esc(x.cat)} · 阅读约 ${esc(x.read)}</span>
+              <span class="hi-title">${x.featured ? '<em class="ins-badge">精选</em>' : ''}${esc(x.title)}</span>
+              <span class="hi-sum">${esc(x.summary)}</span>
+            </a>`).join('')}
         </div>
+        <div class="home-ins-more"><a href="#/s/insights">按分类、专题与月份浏览全部观察 <span aria-hidden="true">→</span></a></div>
       </section>
 
       <!-- 工具与 Agent 索引 -->
@@ -450,24 +455,27 @@
 
 
   /* ---------------- 栏目页 ---------------- */
-  const state = { section: null, filters: { cat: '全部', fee: '全部', region: '全部' } };
+  const state = {
+    section: null,
+    filters: { cat: '全部', fee: '全部', region: '全部', insightCat: '全部观察', insightMonth: '全部月份', insightTopic: '全部专题' }
+  };
 
-  function chipSet(label, key, values) {
+  function chipSet(label, key, values, labelOf) {
     const cur = state.filters[key];
     return `<div class="filter-set" role="group" aria-label="${esc(label)}筛选"><span>${label}</span>` +
-      values.map((v) => `<button class="f-chip${v === cur ? ' on' : ''}" type="button" data-filter="${key}" data-value="${esc(v)}" aria-pressed="${v === cur}">${esc(v)}</button>`).join('') +
+      values.map((v) => `<button class="f-chip${v === cur ? ' on' : ''}" type="button" data-filter="${key}" data-value="${esc(v)}" aria-pressed="${v === cur}">${esc(labelOf ? labelOf(v) : v)}</button>`).join('') +
       `</div>`;
   }
 
   function resRow(r, i) {
-    return `<button class="res-row" type="button" data-open="${esc(r.id)}">
+    return `<a class="res-row" href="#/r/${esc(r.id)}">
       <span class="r-no" aria-hidden="true">${pad(i + 1)}</span>
       <span class="r-name"><b>${esc(r.name)}</b> <em>${esc(r.en)}</em></span>
       <span class="r-pitch">${esc(r.pitch)}</span>
       <span class="r-fee fee-${feeClass(r.fee)}">${esc(r.fee)}</span>
       <span class="r-region">${esc(r.region)}</span>
       <span class="r-go" aria-hidden="true">→</span>
-    </button>`;
+    </a>`;
   }
 
   function svHead(sec, count) {
@@ -517,13 +525,13 @@
         <p class="list-note">资讯由公开 RSS 自动聚合，最近更新于 ${esc(fmtDate(NEWS_UPDATED_AT || META.updated))}。标题与摘录版权归原作者与来源媒体所有，点击条目查看来源并跳转原文。</p>
         <div class="news-rows">
           ${NEWS_LIST.map((n) => `
-            <button class="news-row" type="button" data-news="${esc(n.id)}">
+            <a class="news-row" href="#/n/${esc(n.id)}">
               <div class="nr-date"><time datetime="${esc(n.date)}">${fmtDate(n.date)}</time><span class="tag">${esc(n.tag)}</span><span class="nr-src">${esc(n.source)}</span></div>
               <div>
                 <h3 class="nr-title">${esc(n.title)}</h3>
                 ${n.summary ? `<p class="nr-sum">${esc(n.summary)}</p>` : ''}
               </div>
-            </button>`).join('')}
+            </a>`).join('')}
         </div>`;
       setMeta(`${sec.title} · AI 探索站`, sec.desc);
       return;
@@ -547,15 +555,45 @@
     }
 
     if (sec.kind === 'insight') {
+      const cats = typeof INSIGHT_CATS !== 'undefined' ? INSIGHT_CATS : ['趋势观察', '技术专题', '开源生态', '应用实践', '工具评测', '产业观察'];
+      const topics = typeof INSIGHT_TOPICS !== 'undefined' ? INSIGHT_TOPICS : [];
+      const months = Array.from(new Set(INSIGHTS.map((x) => x.date.slice(0, 7)))).sort().reverse();
+      const f = state.filters;
+      const list = INSIGHTS.filter((x) =>
+        (f.insightCat === '全部观察' || x.cat === f.insightCat) &&
+        (f.insightMonth === '全部月份' || x.date.slice(0, 7) === f.insightMonth) &&
+        (f.insightTopic === '全部专题' || x.topic === f.insightTopic)
+      ).sort((a, b) => b.date.localeCompare(a.date));
+      const thisMonth = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 7);
+      const monthCount = INSIGHTS.filter((x) => x.date.slice(0, 7) === thisMonth).length;
+      const featured = INSIGHTS.filter((x) => x.monthly).sort((a, b) => b.date.localeCompare(a.date))[0];
+      const noFilter = f.insightCat === '全部观察' && f.insightMonth === '全部月份' && f.insightTopic === '全部专题';
+      const gridList = noFilter && featured ? list.filter((x) => x.id !== featured.id) : list;
+
       view.innerHTML = `
-        ${svHead(sec, INSIGHTS.length + ' 篇观察')}
+        ${svHead(sec, `${INSIGHTS.length} 篇观察 · 本月 ${monthCount} 篇`)}
+        <div class="ins-filters">
+          ${chipSet('分类', 'insightCat', ['全部观察', ...cats])}
+          ${chipSet('归档', 'insightMonth', ['全部月份', ...months], (v) => v === '全部月份' ? v : fmtMonth(v))}
+          ${chipSet('专题', 'insightTopic', ['全部专题', ...topics])}
+        </div>
+        ${noFilter && featured ? `
+          <div class="ins-featured-head"><span>月度行业观察 / 专栏精选</span></div>
+          <a class="ins-featured" href="#/i/${esc(featured.id)}">
+            <span class="ins-meta"><em class="ins-badge">月度专题</em>${fmtDate(featured.date)} · 阅读约 ${esc(featured.read)}</span>
+            <span class="ins-f-title">${esc(featured.title)}</span>
+            <span class="ins-f-sum">${esc(featured.summary)}</span>
+            <span class="ins-f-cta">阅读本期月度观察 <span aria-hidden="true">→</span></span>
+          </a>` : ''}
+        <div class="ins-count-line">${noFilter && featured ? `月度精选已置顶 · 下方 ${gridList.length} 篇` : `当前显示 ${list.length} / ${INSIGHTS.length} 篇`}${noFilter ? ' · 按发布日期倒序，点击任意一篇查看结论、依据与参考资料' : ''}</div>
         <div class="ins-grid">
-          ${INSIGHTS.map((x) => `
-            <button class="ins-card" type="button" data-ins="${esc(x.id)}">
-              <span class="ins-meta">${fmtDate(x.date)} · ${esc(x.cat)} · 阅读约 ${esc(x.read)}</span>
+          ${gridList.length ? gridList.map((x) => `
+            <a class="ins-card" href="#/i/${esc(x.id)}">
+              <span class="ins-meta">${x.featured ? '<em class="ins-badge">精选</em>' : ''}${x.monthly ? '<em class="ins-badge alt">月度观察</em>' : ''}${fmtDate(x.date)} · ${esc(x.cat)} · 阅读约 ${esc(x.read)}</span>
               <h3>${esc(x.title)}</h3>
               <p>${esc(x.summary)}</p>
-            </button>`).join('')}
+              <span class="ins-foot">专题：${esc(x.topic || '行业趋势')} · ${x.updated ? '更新于 ' + fmtDate(x.updated) : '核实于 ' + fmtDate(x.verified || x.date)}</span>
+            </a>`).join('') : '<p class="ins-empty">该筛选下暂无文章，试试切换分类、归档月份或专题。</p>'}
         </div>`;
       setMeta(`${sec.title} · AI 探索站`, sec.desc);
     }
@@ -617,64 +655,6 @@
     setMeta('页面不存在 · AI 探索站', '你访问的页面不存在，请返回 AI 探索站首页。');
   }
 
-  /* ---------------- 详情抽屉 ---------------- */
-  const drawer = $('#drawer');
-  const mask = $('#drawerMask');
-  let lastFocused = null;
-
-  drawer.inert = true;
-
-  function focusableInDrawer() {
-    return $$('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])', drawer)
-      .filter((el) => el.getClientRects().length > 0);
-  }
-
-  function openDrawer(html, label) {
-    const alreadyOpen = drawer.classList.contains('show');
-    if (!alreadyOpen) lastFocused = document.activeElement;
-    drawer.innerHTML = html;
-    drawer.inert = false;
-    drawer.setAttribute('aria-hidden', 'false');
-    drawer.setAttribute('aria-label', label || '详情');
-    drawer.classList.add('show');
-    mask.classList.add('show');
-    document.body.classList.add('drawer-open');
-    drawer.scrollTop = 0;
-    const first = drawer.querySelector('[data-close]') || focusableInDrawer()[0] || drawer;
-    try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
-  }
-
-  function closeDrawer(silent) {
-    if (!drawer.classList.contains('show')) {
-      drawer.inert = true;
-      return;
-    }
-    drawer.classList.remove('show');
-    mask.classList.remove('show');
-    document.body.classList.remove('drawer-open');
-    drawer.setAttribute('aria-hidden', 'true');
-    drawer.inert = true;
-    const target = lastFocused;
-    lastFocused = null;
-    if (!silent && target && document.contains(target) && typeof target.focus === 'function') {
-      try { target.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
-    }
-  }
-
-  drawer.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab') return;
-    const items = focusableInDrawer();
-    if (!items.length) { e.preventDefault(); return; }
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (e.shiftKey) {
-      if (active === first || !drawer.contains(active)) { e.preventDefault(); last.focus(); }
-    } else if (active === last) {
-      e.preventDefault(); first.focus();
-    }
-  });
-
   /* 各类型资源关联的教程 */
   const TUT_BY_TYPE = {
     tool: ['t1', 't3'],
@@ -683,42 +663,96 @@
     local: ['t2', 't5']
   };
 
-  function openResource(id) {
-    const r = byId[id];
-    if (!r) return;
+  /* ---------------- 资源详情页（整页） ---------------- */
+  function renderResource(r) {
     const sec = secByType[r.type];
+    const secTitle = sec ? sec.title : 'AI 资源';
+    const secId = sec ? sec.id : 'tools';
     const related = RESOURCES
       .filter((x) => x.id !== r.id && x.type === r.type && x.cat === r.cat)
       .concat(RESOURCES.filter((x) => x.id !== r.id && x.type === r.type && x.cat !== r.cat))
-      .slice(0, 4);
+      .slice(0, 6);
     const tuts = (TUT_BY_TYPE[r.type] || [])
       .map((tid) => TUTORIALS.find((t) => t.id === tid))
       .filter(Boolean);
+    const peers = RESOURCES.filter((x) => x.type === r.type);
+    const pi = peers.findIndex((x) => x.id === r.id);
+    const prev = peers[pi - 1];
+    const next = peers[pi + 1];
 
-    openDrawer(`
-      <div class="d-top">
-        <span>${esc(sec ? sec.title : '资源')} · ${esc(r.cat)}</span>
-        <button class="d-close" type="button" data-close>关闭</button>
-      </div>
-      <h2 class="d-name">${esc(r.name)}</h2>
-      <p class="d-en">${esc(r.en)}</p>
-      <p class="d-pitch">${esc(r.pitch)}</p>
-      ${r.why ? `<div class="d-why"><b>编辑推荐</b>${esc(r.why)}</div>` : ''}
-      <dl class="d-facts">
-        <div><dt>费用</dt><dd>${esc(r.fee)}</dd></div>
-        <div><dt>开放属性</dt><dd>${esc(r.open)}</dd></div>
-        <div><dt>可用地区</dt><dd>${esc(r.region)}</dd></div>
-        <div><dt>语言</dt><dd>${esc(r.lang)}</dd></div>
-        <div><dt>最近核验</dt><dd>${esc(r.verified)}</dd></div>
-        <div><dt>平台支持</dt><dd>${r.type === 'local' ? '桌面 / 服务器' : '网页 / 客户端'}</dd></div>
-      </dl>
-      <div class="d-sec"><h3>什么情况下用</h3><p>${esc(r.scene)}</p></div>
-      <div class="d-sec"><h3>标签</h3><div class="d-chips">${r.tags.map((t) => `<span class="d-chip">${esc(t)}</span>`).join('')}</div></div>
-      ${tuts.length ? `<div class="d-sec"><h3>相关教程</h3><div class="d-chips">${tuts.map((t) => `<a class="d-chip" href="#/t/${esc(t.id)}">${esc(t.title)}</a>`).join('')}</div></div>` : ''}
-      ${related.length ? `<div class="d-sec"><h3>相似资源</h3><div class="d-chips">${related.map((x) => `<button class="d-chip" type="button" data-open="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
-      <a class="primary-button d-cta" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">前往官网 <span aria-hidden="true">↗</span>${WINDOW_HINT}</a>
-      <p class="d-verify">费用、可用地区和模型能力都可能变化，以上信息核验于 ${esc(r.verified)}；请以官网最新说明为准。</p>
-    `, r.name);
+    const facts = [
+      ['费用', r.fee], ['开放属性', r.open], ['可用地区', r.region],
+      ['语言', r.lang], ['最近核验', fmtDate(r.verified)],
+      ['平台支持', r.type === 'local' ? '桌面 / 服务器' : '网页 / 客户端']
+    ];
+
+    const sections = [
+      {
+        id: 'res-facts', title: '资源档案',
+        inner: `<dl class="d-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          <div class="guide-cta"><a class="primary-button" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">前往官网 <span aria-hidden="true">↗</span>${WINDOW_HINT}</a></div>
+          <div class="res-tags"><b>标签</b><div class="d-chips">${(r.tags || []).map((t) => `<span class="d-chip">${esc(t)}</span>`).join('')}</div></div>
+          <p class="d-note">费用、可用地区、语言与模型能力都可能变化，以上信息核验于 ${esc(fmtDate(r.verified))}；请以官网最新说明为准。</p>`
+      },
+      ...(tuts.length ? [{
+        id: 'res-tuts', title: '相关教程',
+        inner: `<p>照着做一遍，比只看介绍更快上手。每篇都含分步说明、可复制命令与常见翻车点。</p>
+          <ul class="gr-list">${tuts.map((t) => `<li><a href="#/t/${esc(t.id)}">${esc(t.no)} · ${esc(t.title)} <small>${esc(t.level)} · ${t.steps.length} 步</small></a></li>`).join('')}</ul>`
+      }] : []),
+      ...(related.length ? [{
+        id: 'res-related', title: '相似资源',
+        inner: `<p>同栏目下可以对比着看的资源，优先同分类，其次同类目。</p>
+          <ul class="gr-list">${related.map((x) => `<li><a href="#/r/${esc(x.id)}">${esc(x.name)} <small>${esc(x.cat)} · ${esc(x.fee)}</small></a></li>`).join('')}</ul>`
+      }] : [])
+    ];
+
+    const toc = sections.map((s, i) => `<button type="button" class="toc-link" data-goto="${s.id}"><span>${pad(i + 1)}</span>${s.title}</button>`).join('');
+    const secHtml = (s, i) => `
+      <section class="guide-step" id="${s.id}" tabindex="-1" aria-labelledby="${s.id}-h">
+        <div class="gs-head"><span class="gs-num" aria-hidden="true">${pad(i + 1)}</span><h2 id="${s.id}-h">${s.title}</h2></div>
+        ${s.inner}
+      </section>`;
+
+    view.innerHTML = `
+      <article class="guide">
+        <nav class="guide-crumb" aria-label="面包屑"><a href="#/s/${esc(secId)}">← 全部${esc(secTitle)}</a><span aria-hidden="true">/</span><span>${esc(r.cat)}</span></nav>
+        <header class="guide-head">
+          <p class="guide-kicker">${esc(sec ? sec.no : '03')} / ${esc(sec ? sec.en : 'RESOURCES')} · ${esc(r.cat)}</p>
+          <h1>${esc(r.name)}</h1>
+          <p class="guide-lead">${esc(r.pitch)}</p>
+          <ul class="guide-meta">
+            <li>${esc(r.en)}</li><li>${esc(r.fee)}</li><li>${esc(r.region)}</li>
+            <li>最近核验 <time datetime="${esc(r.verified)}">${fmtDate(r.verified)}</time></li>
+          </ul>
+        </header>
+
+        <div class="guide-facts">
+          <div class="guide-fact"><b>先说结论</b><p>${esc(r.why || r.pitch)}</p></div>
+          <div class="guide-fact"><b>什么情况下用</b><p>${esc(r.scene)}</p></div>
+        </div>
+
+        <div class="guide-layout">
+          <aside class="guide-toc" aria-label="本页目录">
+            <div class="gt-title">本页目录</div>
+            <nav class="gt-list">${toc}</nav>
+          </aside>
+          <div class="guide-main">
+            ${sections.map(secHtml).join('')}
+            <nav class="guide-pager" aria-label="资源导航">
+              ${prev
+                ? `<a class="gp-prev" href="#/r/${esc(prev.id)}"><small>← 上一个资源</small><span>${esc(prev.name)}</span></a>`
+                : `<a class="gp-prev" href="#/s/${esc(secId)}"><small>← 返回</small><span>全部${esc(secTitle)}</span></a>`}
+              ${next
+                ? `<a class="gp-next" href="#/r/${esc(next.id)}"><small>下一个资源 →</small><span>${esc(next.name)}</span></a>`
+                : `<a class="gp-next" href="#/s/${esc(secId)}"><small>已是最后一个 →</small><span>返回全部${esc(secTitle)}</span></a>`}
+            </nav>
+          </div>
+        </div>
+      </article>`;
+
+    state.section = null;
+    markNav(secId);
+    setMeta(`${r.name} · ${secTitle} · AI 探索站`, `${r.pitch}（${r.cat} · ${r.fee} · ${r.region}，核验于 ${fmtDate(r.verified)}）`);
   }
 
   /* ---------------- 教程详情页（操作手册） ---------------- */
@@ -789,7 +823,7 @@
             <section class="guide-start" id="tut-start" tabindex="-1">
               <h2>开始前准备</h2>
               <p>${esc(t.prep)}</p>
-              ${tools.length ? `<div class="gs-tools"><span>会用到</span>${tools.map((r) => `<button class="d-chip" type="button" data-open="${esc(r.id)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
+              ${tools.length ? `<div class="gs-tools"><span>会用到</span>${tools.map((r) => `<a class="d-chip" href="#/r/${esc(r.id)}">${esc(r.name)}</a>`).join('')}</div>` : ''}
             </section>
 
             ${stepHtml}
@@ -835,37 +869,181 @@
     setMeta(`${t.title} · 学习教程 · AI 探索站`, `${t.summary}（${steps.length} 步操作手册，含可复制命令与提示词）`);
   }
 
-  function openNews(id) {
-    const n = NEWS_LIST.find((x) => x.id === id);
-    if (!n) return;
-    openDrawer(`
-      <div class="d-top">
-        <span>AI 资讯 · ${esc(n.tag)}</span>
-        <button class="d-close" type="button" data-close>关闭</button>
-      </div>
-      <h2 class="d-name sm">${esc(n.title)}</h2>
-      <p class="d-src">${fmtDate(n.date)} · 来源：${esc(n.source)}</p>
-      ${n.summary ? `<p class="d-pitch">${esc(n.summary)}</p>` : ''}
-      ${n.url ? `<a class="primary-button d-cta" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span>${WINDOW_HINT}</a>` : ''}
-      <p class="d-note">标题与摘录来自 ${esc(n.source)} 的公开 RSS，版权归原作者与来源媒体所有；摘要为自动截取，完整内容请阅读原文。</p>
-    `, n.title);
+  /* ---------------- 资讯详情页（整页） ---------------- */
+  function renderNews(n) {
+    const idx = NEWS_LIST.findIndex((x) => x.id === n.id);
+    const prev = NEWS_LIST[idx - 1];
+    const next = NEWS_LIST[idx + 1];
+    const more = NEWS_LIST
+      .filter((x) => x.id !== n.id && (x.source === n.source || x.tag === n.tag))
+      .slice(0, 6);
+    const brief = n.summary || '该来源的 RSS 未提供摘要，标题与完整内容请点击「阅读原文」查看。';
+
+    const facts = [
+      ['发布日期', fmtDate(n.date)], ['来源媒体', n.source],
+      ['内容标签', n.tag], ['资讯库更新', fmtDate(NEWS_UPDATED_AT || META.updated)]
+    ];
+
+    const sections = [
+      {
+        id: 'news-src', title: '来源信息',
+        inner: `<dl class="d-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          ${n.url ? `<div class="guide-cta"><a class="primary-button" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">阅读原文 <span aria-hidden="true">↗</span>${WINDOW_HINT}</a></div>` : ''}
+          <p class="d-note">标题与摘录来自 ${esc(n.source)} 的公开 RSS，由程序自动聚合、自动截取，本站不转载全文；版权归原作者与来源媒体所有，完整内容请阅读原文。</p>`
+      },
+      ...(more.length ? [{
+        id: 'news-more', title: '同期资讯',
+        inner: `<p>来自同一来源或同一标签的近期条目，资讯库自动更新于 ${esc(fmtDate(NEWS_UPDATED_AT || META.updated))}。</p>
+          <ul class="gr-list">${more.map((x) => `<li><a href="#/n/${esc(x.id)}">${esc(x.title)} <small>${esc(x.source)} · ${fmtDate(x.date)}</small></a></li>`).join('')}</ul>`
+      }] : [])
+    ];
+
+    const toc = sections.map((s, i) => `<button type="button" class="toc-link" data-goto="${s.id}"><span>${pad(i + 1)}</span>${s.title}</button>`).join('');
+
+    view.innerHTML = `
+      <article class="guide">
+        <nav class="guide-crumb" aria-label="面包屑"><a href="#/s/news">← 全部 AI 资讯</a><span aria-hidden="true">/</span><span>${esc(n.tag)}</span></nav>
+        <header class="guide-head">
+          <p class="guide-kicker">AI 资讯 · 公开 RSS 索引 · ${esc(n.tag)}</p>
+          <h1>${esc(n.title)}</h1>
+          <p class="guide-lead">${esc(brief)}</p>
+          <ul class="guide-meta">
+            <li><time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></li>
+            <li>来源 ${esc(n.source)}</li><li>${esc(n.tag)}</li>
+            <li>资讯库更新 ${esc(fmtDate(NEWS_UPDATED_AT || META.updated))}</li>
+          </ul>
+        </header>
+
+        <div class="guide-facts">
+          <div class="guide-fact"><b>内容提要</b><p>${esc(brief)}</p></div>
+          <div class="guide-fact"><b>阅读前须知</b><p>本站只做标题与摘要索引，不转载全文。摘要由 RSS 自动截取，可能不完整或含截断符号；涉及产品、价格与政策的判断请以来源媒体与官方最新说明为准。</p></div>
+        </div>
+
+        <div class="guide-layout">
+          <aside class="guide-toc" aria-label="本页目录">
+            <div class="gt-title">本页目录</div>
+            <nav class="gt-list">${toc}</nav>
+          </aside>
+          <div class="guide-main">
+            ${sections.map((s, i) => `
+              <section class="guide-step" id="${s.id}" tabindex="-1" aria-labelledby="${s.id}-h">
+                <div class="gs-head"><span class="gs-num" aria-hidden="true">${pad(i + 1)}</span><h2 id="${s.id}-h">${s.title}</h2></div>
+                ${s.inner}
+              </section>`).join('')}
+            <nav class="guide-pager" aria-label="资讯导航">
+              ${prev
+                ? `<a class="gp-prev" href="#/n/${esc(prev.id)}"><small>← 较新一条 · ${fmtDate(prev.date)}</small><span>${esc(prev.title)}</span></a>`
+                : `<a class="gp-prev" href="#/s/news"><small>← 返回</small><span>全部 AI 资讯</span></a>`}
+              ${next
+                ? `<a class="gp-next" href="#/n/${esc(next.id)}"><small>较早一条 · ${fmtDate(next.date)} →</small><span>${esc(next.title)}</span></a>`
+                : `<a class="gp-next" href="#/s/news"><small>已是最后一条 →</small><span>返回全部资讯</span></a>`}
+            </nav>
+          </div>
+        </div>
+      </article>`;
+
+    state.section = null;
+    markNav('news');
+    setMeta(`${n.title} · AI 资讯 · AI 探索站`, `${brief}（来源：${n.source} · ${fmtDate(n.date)}）`);
   }
 
-  function openInsight(id) {
-    const x = INSIGHTS.find((i) => i.id === id);
-    if (!x) return;
-    openDrawer(`
-      <div class="d-top">
-        <span>行业观察 · ${esc(x.cat)}</span>
-        <button class="d-close" type="button" data-close>关闭</button>
-      </div>
-      <h2 class="d-name sm">${esc(x.title)}</h2>
-      <p class="d-en">${fmtDate(x.date)} · ${esc(x.cat)} · 阅读约 ${esc(x.read)}</p>
-      <p class="d-pitch">${esc(x.summary)}</p>
-      <div class="d-sec"><h3>要点</h3><ol>${x.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>
-      ${Array.isArray(x.body) && x.body.length ? `<div class="d-sec"><h3>正文</h3>${x.body.map((p) => `<p class="d-para">${esc(p)}</p>`).join('')}</div>` : ''}
-      <p class="d-note">本文为 AI 探索站编辑部整理的原创观察，仅供参考，不构成投资、采购或法律建议；涉及产品、价格与政策的判断请以官方信息为准。</p>
-    `, x.title);
+  function renderInsight(x) {
+    const ordered = INSIGHTS.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const idx = ordered.findIndex((o) => o.id === x.id);
+    const prev = ordered[idx - 1];
+    const next = ordered[idx + 1];
+    const related = INSIGHTS
+      .filter((o) => o.id !== x.id)
+      .map((o) => ({ o, score: (o.topic === x.topic ? 2 : 0) + (o.cat === x.cat ? 1 : 0) }))
+      .sort((a, b) => b.score - a.score || b.o.date.localeCompare(a.o.date))
+      .slice(0, 2)
+      .map((v) => v.o);
+    const badges = `${x.featured ? '<em class="ins-badge">精选</em>' : ''}${x.monthly ? '<em class="ins-badge alt">月度观察</em>' : ''}`;
+    const sources = Array.isArray(x.sources) ? x.sources : [];
+    const watch = Array.isArray(x.watch) ? x.watch : [];
+    const points = Array.isArray(x.points) ? x.points : [];
+    const body = Array.isArray(x.body) ? x.body : [];
+
+    const toc = [
+      points.length ? `<button type="button" class="toc-link" data-goto="ins-points"><span>01</span>核心要点</button>` : '',
+      body.length ? `<button type="button" class="toc-link" data-goto="ins-body"><span>02</span>展开分析</button>` : '',
+      x.limit ? `<button type="button" class="toc-link" data-goto="ins-limit"><span>03</span>局限与边界</button>` : '',
+      watch.length ? `<button type="button" class="toc-link" data-goto="ins-watch"><span>04</span>接下来关注</button>` : '',
+      `<button type="button" class="toc-link" data-goto="ins-refs"><span>05</span>参考资料</button>`,
+      related.length ? `<button type="button" class="toc-link" data-goto="ins-related"><span>06</span>相关阅读</button>` : ''
+    ].filter(Boolean).join('');
+
+    const section = (id, num, title, inner) => `
+      <section class="guide-step" id="${id}" tabindex="-1" aria-labelledby="${id}-h">
+        <div class="gs-head"><span class="gs-num" aria-hidden="true">${num}</span><h2 id="${id}-h">${title}</h2></div>
+        ${inner}
+      </section>`;
+
+    view.innerHTML = `
+      <article class="guide">
+        <nav class="guide-crumb" aria-label="面包屑"><a href="#/s/insights">← 全部行业观察</a><span aria-hidden="true">/</span><span>${esc(x.cat)}</span></nav>
+        <header class="guide-head">
+          <p class="guide-kicker">行业观察 · ${badges}${esc(x.cat)}</p>
+          <h1>${esc(x.title)}</h1>
+          <p class="guide-lead">${esc(x.summary)}</p>
+          <ul class="guide-meta">
+            <li>首次发布 <time datetime="${esc(x.date)}">${fmtDate(x.date)}</time></li>
+            <li>阅读约 ${esc(x.read)}</li>
+            <li>信息核实截止 <time datetime="${esc(x.verified || x.date)}">${fmtDate(x.verified || x.date)}</time></li>
+            ${x.updated ? `<li>最近更新 <time datetime="${esc(x.updated)}">${fmtDate(x.updated)}</time></li>` : ''}
+            <li>专题 ${esc(x.topic || '行业趋势')}</li>
+          </ul>
+        </header>
+
+        <div class="guide-facts">
+          <div class="guide-fact"><b>先说结论</b><p>${esc(x.takeaway || x.summary)}</p></div>
+          <div class="guide-fact"><b>阅读前须知</b><p>本文区分已核实事实与编辑判断；涉及产品、价格、性能与政策等易变信息，请以官方最新说明为准。</p></div>
+        </div>
+
+        <div class="guide-layout">
+          <aside class="guide-toc" aria-label="本页目录">
+            <div class="gt-title">本页目录</div>
+            <nav class="gt-list">${toc}</nav>
+          </aside>
+          <div class="guide-main">
+            ${points.length ? section('ins-points', '01', '核心要点', `<ul class="gs-list">${points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`) : ''}
+            ${body.length ? section('ins-body', '02', '展开分析', body.map((p) => `<p>${esc(p)}</p>`).join('')) : ''}
+            ${x.limit ? section('ins-limit', '03', '局限与边界', `<p>${esc(x.limit)}</p>`) : ''}
+            ${watch.length ? section('ins-watch', '04', '接下来值得关注', `<ul class="gs-list">${watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`) : ''}
+
+            <section class="guide-res" id="ins-refs" tabindex="-1">
+              <h2>参考资料与相关入口</h2>
+              <div class="gr-grid">
+                <div class="gr-col">
+                  <h3>原始资料 / 延伸阅读</h3>
+                  <ul class="gr-list">${sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} <small>${esc(s.note || '')}</small> <span aria-hidden="true">↗</span>${WINDOW_HINT}</a></li>`).join('')}</ul>
+                  <div class="ins-tags"><span>专题：${esc(x.topic || '行业趋势')}</span>${(x.tags || []).map((t) => `<span>#${esc(t)}</span>`).join('')}</div>
+                </div>
+                <div class="gr-col">
+                  <h3>信息说明</h3>
+                  <p class="gr-none">首次发布日期 ${fmtDate(x.date)}，信息核实截止 ${fmtDate(x.verified || x.date)}${x.updated ? '，最近更新 ' + fmtDate(x.updated) : ''}。引用资料指向第三方站点，版权归原作者所有；本文为编辑部原创分析，不复制原文，仅供参考，不构成投资、采购或法律建议。</p>
+                </div>
+              </div>
+            </section>
+
+            ${related.length ? section('ins-related', '06', '相关阅读', `<div class="ins-related">${related.map((r) => `
+              <a class="ins-rel" href="#/i/${esc(r.id)}"><span>${fmtDate(r.date)} · ${esc(r.cat)}</span><b>${esc(r.title)}</b></a>`).join('')}</div>`) : ''}
+
+            <nav class="guide-pager" aria-label="观察导航">
+              ${prev
+                ? `<a class="gp-prev" href="#/i/${esc(prev.id)}"><small>← 更新一篇 · ${fmtDate(prev.date)}</small><span>${esc(prev.title)}</span></a>`
+                : `<a class="gp-prev" href="#/s/insights"><small>← 返回</small><span>全部行业观察</span></a>`}
+              ${next
+                ? `<a class="gp-next" href="#/i/${esc(next.id)}"><small>更早一篇 · ${fmtDate(next.date)} →</small><span>${esc(next.title)}</span></a>`
+                : `<a class="gp-next" href="#/s/insights"><small>已是最后一篇 →</small><span>返回全部观察，按分类与月份浏览</span></a>`}
+            </nav>
+          </div>
+        </div>
+      </article>`;
+
+    state.section = null;
+    markNav('insights');
+    setMeta(`${x.title} · 行业观察 · AI 探索站`, `${x.summary}（分类：${x.cat} · 信息核实截止 ${fmtDate(x.verified || x.date)}）`);
   }
 
   /* ---------------- 搜索（顶栏内联） ---------------- */
@@ -891,7 +1069,9 @@
     })))
     .concat(INSIGHTS.map((x) => ({
       kind: '行业观察', key: 'ins', id: x.id, name: x.title, sub: x.cat + ' · ' + x.read,
-      hay: [x.title, x.summary, x.cat, x.points.join(' '), (x.body || []).join(' ')].join(' ').toLowerCase()
+      hay: [x.title, x.summary, x.cat, x.topic || '', (x.tags || []).join(' '), x.takeaway || '', x.limit || '',
+        (x.points || []).join(' '), (x.body || []).join(' '), (x.watch || []).join(' '),
+        (x.sources || []).map((s) => s.label).join(' ')].join(' ').toLowerCase()
     })))
     .concat(PAGES_LIST.map((p) => ({
       kind: '站点页面', key: 'page', id: p.id, name: p.title, sub: '关于本站',
@@ -978,29 +1158,36 @@
     closeSearch();
     searchInput.value = '';
     searchInput.blur();
-    if (k === 'res') openResource(id);
-    else if (k === 'news') openNews(id);
+    if (k === 'res') location.hash = '#/r/' + id;
+    else if (k === 'news') location.hash = '#/n/' + id;
     else if (k === 'tut') location.hash = '#/t/' + id;
-    else if (k === 'ins') openInsight(id);
+    else if (k === 'ins') location.hash = '#/i/' + id;
     else if (k === 'page') location.hash = '#/p/' + id;
   }
 
   /* ---------------- 路由 ---------------- */
   function route() {
-    closeDrawer(true);
     closeSearch();
     stopHero();
     const raw = location.hash.replace(/^#/, '') || '/';
     const mSec = raw.match(/^\/s\/([\w-]+)(?:\?(.*))?$/);
     const mPage = raw.match(/^\/p\/([\w-]+)\/?$/);
     const mTut = raw.match(/^\/t\/([\w-]+)\/?$/);
+    const mIns = raw.match(/^\/i\/([\w-]+)\/?$/);
+    const mRes = raw.match(/^\/r\/([\w-]+)\/?$/);
+    const mNews = raw.match(/^\/n\/([\w-]+)\/?$/);
 
     if (mSec) {
       const sec = secById[mSec[1]];
       if (!sec) { renderNotFound(); window.scrollTo(0, 0); return; }
       const q = new URLSearchParams(mSec[2] || '');
       state.section = sec.id;
-      state.filters = { cat: q.get('cat') || '全部', fee: '全部', region: '全部' };
+      state.filters = {
+        cat: q.get('cat') || '全部', fee: '全部', region: '全部',
+        insightCat: q.get('cat') || '全部观察',
+        insightMonth: q.get('month') || '全部月份',
+        insightTopic: q.get('topic') || '全部专题'
+      };
       markNav(sec.id);
       renderSection(sec);
     } else if (mPage) {
@@ -1011,6 +1198,18 @@
       const tut = TUTORIALS.find((x) => x.id === mTut[1]);
       if (!tut) { renderNotFound(); window.scrollTo(0, 0); return; }
       renderTutorial(tut);
+    } else if (mIns) {
+      const ins = INSIGHTS.find((x) => x.id === mIns[1]);
+      if (!ins) { renderNotFound(); window.scrollTo(0, 0); return; }
+      renderInsight(ins);
+    } else if (mRes) {
+      const r = byId[mRes[1]];
+      if (!r) { renderNotFound(); window.scrollTo(0, 0); return; }
+      renderResource(r);
+    } else if (mNews) {
+      const n = NEWS_LIST.find((x) => x.id === mNews[1]);
+      if (!n) { renderNotFound(); window.scrollTo(0, 0); return; }
+      renderNews(n);
     } else if (raw === '/' || raw === '' || raw === '/home') {
       renderHome();
     } else {
@@ -1076,15 +1275,6 @@
     const tocBtn = e.target.closest('[data-goto]');
     if (tocBtn) { e.preventDefault(); gotoAnchor(tocBtn.dataset.goto); return; }
 
-    const openEl = e.target.closest('[data-open]');
-    if (openEl) { e.preventDefault(); openResource(openEl.dataset.open); return; }
-
-    const newsEl = e.target.closest('[data-news]');
-    if (newsEl) { e.preventDefault(); openNews(newsEl.dataset.news); return; }
-
-    const insEl = e.target.closest('[data-ins]');
-    if (insEl) { e.preventDefault(); openInsight(insEl.dataset.ins); return; }
-
     const chip = e.target.closest('[data-filter]');
     if (chip) {
       state.filters[chip.dataset.filter] = chip.dataset.value;
@@ -1102,9 +1292,6 @@
       searchInput.focus();
       return;
     }
-
-    if (e.target.closest('[data-close]')) { closeDrawer(); return; }
-    if (e.target === mask) { closeDrawer(); return; }
 
     if (!e.target.closest('#searchWrap')) closeSearch();
   });
@@ -1150,19 +1337,15 @@
       searchInput.select();
       return;
     }
-    if (e.key === '/' && !mod && !e.altKey && !isTypingTarget(e.target) && !drawer.classList.contains('show')) {
+    if (e.key === '/' && !mod && !e.altKey && !isTypingTarget(e.target)) {
       e.preventDefault();
       searchInput.focus();
       searchInput.select();
       return;
     }
-    if (e.key === 'Escape') {
-      if (!searchResults.hidden) {
-        closeSearch();
-        searchInput.blur();
-      } else if (drawer.classList.contains('show')) {
-        closeDrawer();
-      }
+    if (e.key === 'Escape' && !searchResults.hidden) {
+      closeSearch();
+      searchInput.blur();
     }
   });
 
@@ -1179,7 +1362,7 @@
   /* 页面切到后台时暂停轮播 */
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopHero();
-    else if (state.section === null && !drawer.classList.contains('show')) startHero();
+    else if (state.section === null) startHero();
   });
 
   /* ---------------- 主题 ---------------- */
