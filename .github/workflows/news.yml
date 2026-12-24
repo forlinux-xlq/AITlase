@@ -2,13 +2,25 @@ name: 每日更新 AI 资讯
 
 on:
   schedule:
-    # GitHub Actions 的 cron 固定用 UTC，且是“尽力而为”：高峰期可能延迟甚至漏跑。
-    # 因此设置多个互为兜底的时间点（北京时间 08:05 / 08:35 / 09:05 / 10:05），
-    # 配合下面的「今日已更新则跳过」守卫，只有第一个成功触发的会真正抓取与提交。
-    - cron: '5 0 * * *'
-    - cron: '35 0 * * *'
-    - cron: '5 1 * * *'
-    - cron: '5 2 * * *'
+    # GitHub Actions 的 cron 固定用 UTC，且官方明确是 "best effort"：
+    # 高负载时段（尤其 UTC 00:00-02:00，大量任务堆在整点）会延迟数小时甚至整天漏跑。
+    # 2026-12-23 实测两个 cron 分别延迟约 6 小时；2026-12-24 四个 cron 全部未生成运行记录。
+    # 因此改成「全天多点轮询 + 避开整点」：任一时间点真正触发即完成当天更新，
+    # 其余时间点由下面的幂等守卫直接跳过（跳过仅约 10 秒，几乎不消耗额度）。
+    # 北京时间 08:07 / 09:23 / 10:47 / 12:11 / 14:17 / 16:29 / 18:41 / 20:53
+    - cron: '7 0 * * *'
+    - cron: '23 1 * * *'
+    - cron: '47 2 * * *'
+    - cron: '11 4 * * *'
+    - cron: '17 6 * * *'
+    - cron: '29 8 * * *'
+    - cron: '41 10 * * *'
+    - cron: '53 12 * * *'
+  # 外部定时器（Cloudflare Worker Cron / 腾讯云 SCF / cron-job.org / 本机计划任务）
+  # 可用 repository_dispatch 主动触发，彻底摆脱对 GitHub 定时器的依赖：
+  #   POST /repos/forlinux-xlq/AITlase/dispatches  {"event_type":"update-news"}
+  repository_dispatch:
+    types: [update-news]
   # 支持在 Actions 页面手动点一下立即运行；force=true 可忽略当日已更新检查
   workflow_dispatch:
     inputs:

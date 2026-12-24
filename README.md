@@ -205,11 +205,22 @@ server {
 
 ## 六、资讯自动更新（已配置）
 
-由 `.github/workflows/news.yml` 负责：**每天北京时间 08:05 左右**自动执行 `node scripts/update-news.mjs`，`js/news.js` 有变化就自动提交并推送到 `main`，随后 GitHub Pages 自动重建、EdgeOne Pages（已开 Git 自动部署）自动发布。无需手动操作。
+由 `.github/workflows/news.yml` 负责：**每天多次轮询、当天第一次命中即更新**——执行 `node scripts/update-news.mjs`，`js/news.js` 有变化就自动提交并推送到 `main`，随后 GitHub Pages 自动重建、EdgeOne Pages（已开 Git 自动部署）自动发布。无需手动操作。
 
-- **手动立即跑一次**：仓库 → Actions → 左侧「每日更新 AI 资讯」→ 右上角 Run workflow（可勾选 `force` 忽略当日已更新检查，或 `gh workflow run news.yml -f force=true`）
+- **手动立即跑一次**：仓库 → Actions → 左侧「每日更新 AI 资讯」→ 右上角 Run workflow（可勾选 `force` 忽略当日已更新检查）；或本地 `node scripts/trigger-news.mjs`（脚本自动读取本机 Git 凭据，不需要明文 token）
 - **跑完怎么看结果**：Actions 里看日志；部署生效后刷新网站，资讯列表上方“最近更新于”的日期会变成当天
-- **为什么配了 4 个 cron**：GitHub Actions 的 `schedule` 是“尽力而为”，高峰期可能延迟甚至漏跑；因此设了北京时间 `08:05 / 08:35 / 09:05 / 10:05` 四个互为兜底的时间点（UTC `5 0` / `35 0` / `5 1` / `5 2`），并用“今日已更新则跳过”守卫保证只有第一个成功触发的会真正抓取和提交，不会重复提交
+- **为什么是全天 8 个时间点**：GitHub Actions 的 `schedule` 官方定位就是 "best effort"，高负载时段（尤其 UTC 00:00–02:00 大量任务堆在整点）会延迟数小时甚至整天漏跑。实测 2026-12-23 两个 cron 各延迟约 6 小时，2026-12-24 原有 4 个 cron 全部未生成运行记录。因此改为**避开整点、分散全天**的 8 个轮询点：北京时间 `08:07 / 09:23 / 10:47 / 12:11 / 14:17 / 16:29 / 18:41 / 20:53`（UTC `7 0`、`23 1`、`47 2`、`11 4`、`17 6`、`29 8`、`41 10`、`53 12`）。配合“今日已更新则跳过”守卫，只有当天第一个真正触发的点会抓取和提交，其余点约 10 秒即跳过，不产生重复提交、几乎不消耗额度
+- **完全不依赖 GitHub 定时器的兜底**：工作流还监听 `repository_dispatch`。任何外部定时器都可以主动触发，不受 GitHub 排队影响：
+  ```
+  POST https://api.github.com/repos/forlinux-xlq/AITlase/dispatches
+  Authorization: Bearer <fine-grained PAT>
+  {"event_type": "update-news"}
+  ```
+  可选定时器：Cloudflare Worker 的 Cron Trigger（免费额度大、最稳）、腾讯云 SCF 定时触发、cron-job.org，或 Windows 计划任务每天调用 `node scripts/trigger-news.mjs`。**注意**：把 PAT 交给第三方服务属于对外授权，建议用只授予该仓库最小权限的 fine-grained token；本机计划任务优先用脚本读取 Git 凭据，token 不出本机
+- **本机计划任务示例**（Windows，每天北京时间 08:10，电脑需开机联网）：
+  ```
+  schtasks /create /tn "AI探索站-资讯更新" /sc daily /st 08:10 /tr "\"C:\Program Files\nodejs\node.exe\" \"D:\AI-web\scripts\trigger-news.mjs\""
+  ```
 - **权限要求**：仓库 Settings → Actions → General → Workflow permissions 需要允许 `Read and write permissions`（工作流里已声明 `contents: write`；若管理员策略设了只读，推送会被拒，日志会有 403）
 - **抓取失败时**：某来源失败自动重试 2 次且不影响其他来源；全部失败则 workflow 报错、不覆盖旧 `news.js`（页面继续展示上一次数据）
 - **想改频率**：改 `news.yml` 里的 cron；想改来源：改 `scripts/update-news.mjs` 的 `FEEDS`
