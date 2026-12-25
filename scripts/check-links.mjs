@@ -2,7 +2,7 @@
 /* ==========================================================================
    AI 探索站 · 外链可用性巡检
    --------------------------------------------------------------------------
-   读取 js/data.js 中的全部资源 URL，并发请求并输出三类结果：
+   读取 js/data.js 中的全部资源 URL 与行业观察 sources[].url，并发请求并输出三类结果：
      OK          2xx / 3xx（跟随跳转后）
      BLOCKED     403 / 405 / 429 等反爬或需人工验证（不一定是坏链，建议人工打开一次）
      BROKEN      404 / 410 / 5xx / 超时 / DNS 或 TLS 失败
@@ -26,14 +26,21 @@ const TIMEOUT = 15000;
 const ctx = { module: { exports: {} } };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(path.join(ROOT, 'js', 'data.js'), 'utf8'), ctx, { filename: 'js/data.js' });
-const { RESOURCES } = ctx.module.exports;
+const { RESOURCES, INSIGHTS } = ctx.module.exports;
 
 const targets = [];
 const seen = new Set();
 for (const r of RESOURCES) {
   if (!r.url || seen.has(r.url)) continue;
   seen.add(r.url);
-  targets.push({ id: r.id, name: r.name, url: r.url });
+  targets.push({ id: r.id, name: r.name, url: r.url, kind: '资源' });
+}
+for (const x of INSIGHTS || []) {
+  for (const s of x.sources || []) {
+    if (!s.url || seen.has(s.url)) continue;
+    seen.add(s.url);
+    targets.push({ id: x.id, name: s.label, url: s.url, kind: '观察参考' });
+  }
 }
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -91,7 +98,12 @@ for (const group of [['BROKEN', broken], ['BLOCKED（反爬，建议人工确认
     console.log(`  ${String(r.code).padEnd(8)} ${r.id.padEnd(18)} ${r.name}  ${r.url}`);
   });
 }
-console.log(`\n汇总：正常 ${ok.length} / 反爬待确认 ${blocked.length} / 异常 ${broken.length}（共 ${results.length}）`);
+const byKind = (kind) => {
+  const g = results.filter((r) => r.kind === kind);
+  return `${kind} ${g.length}（正常 ${g.filter((r) => r.status === 'OK').length} / 异常 ${g.filter((r) => r.status === 'BROKEN').length}）`;
+};
+console.log(`\n分类：${byKind('资源')} · ${byKind('观察参考')}`);
+console.log(`汇总：正常 ${ok.length} / 反爬待确认 ${blocked.length} / 异常 ${broken.length}（共 ${results.length}）`);
 if (jsonIdx > -1 && args[jsonIdx + 1]) {
   writeFileSync(args[jsonIdx + 1], JSON.stringify({ checkedAt: new Date().toISOString(), results }, null, 2));
   console.log('明细已写入 ' + args[jsonIdx + 1]);
