@@ -67,7 +67,7 @@ node scripts/set-domain.mjs https://你的域名 \
 node scripts/update-news.mjs
 ```
 
-抓取配置中的 7 个公开 RSS 源（量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI），生成 `js/news.js` 并在页面显示“资讯更新”日期。**已配置每天自动更新**（GitHub Actions），一般不需要手动跑（见第六节）。
+抓取配置中的 10 个公开 RSS 源（量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI、MIT Tech Review、Ars Technica AI、AWS ML Blog），按确定性规则评分、去重与配额平衡后生成 `js/news.js`，并在页面显示“资讯更新”日期。**已配置每天自动更新**（GitHub Actions），一般不需要手动跑（见第六节）。
 
 ### 3. 巡检外链（建议，每季度一次）
 
@@ -163,7 +163,7 @@ server {
 
 ### 资讯（`js/news.js`）
 
-由 `scripts/update-news.mjs` 自动生成。增删来源改脚本顶部的 `FEEDS` 数组：`source` 名称、`url` RSS 地址、`max` 每源最多条数、`lang` 摘要截断长度、`filter` 关键词过滤（`titleOnly: true` 表示只看标题）。抓取失败会自动重试，全部失败时不覆盖旧文件。
+由 `scripts/update-news.mjs` 自动生成。增删来源改脚本顶部的 `FEEDS` 数组：`source` 名称、`url` RSS 地址、`max` 每源最多条数、`lang` 摘要截断长度、`weight` 来源基础权重、`filter` 关键词过滤（`titleOnly: true` 表示只看标题）。编辑规则为纯确定性规则（时效/内容信号评分、营销与软文降权、URL/标题/同系列/词元相似度去重、单源/单标签/中英配额），**不调用大模型、不生成主观文案**，输出仍只有标题、来源原摘要截断与外链。可调参数：`--limit`、`--timeout`、`--max-age`、`--min-score`、`--per-source`、`--per-tag`、`--dry-run`（只预览不写文件）。抓取失败会自动重试，全部失败时不覆盖旧文件。
 
 ### 教程 / 行业观察（`js/data.js`）
 
@@ -243,4 +243,4 @@ server {
 
 - 页面代码可自由修改用于你自己的站点
 - 资源名称、Logo 与商标归各自权利人所有，本站仅作索引与说明
-- 资讯来源：量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI 的公开 RSS
+- 资讯来源：量子位、36氪、InfoQ、OpenAI News、Google AI Blog、Simon Willison、TechCrunch AI、MIT Tech Review、Ars Technica AI、AWS ML Blog 的公开 RSS
